@@ -2,7 +2,23 @@
 # Run the whole stack locally: Postgres (Docker), the backend on :8081 and the frontend on :5173.
 # Ctrl-C stops everything. Set KEEP_DB=1 to leave Postgres running afterwards.
 set -euo pipefail
-cd "$(dirname "$0")"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+
+# TURBOL_EDR_MODEL (local model preview, see dev/README.md): a relative path names a file under the repo root, or else
+# under the directory this was started from. Resolved here so it still points at the file after the cd below.
+if [ -n "${TURBOL_EDR_MODEL:-}" ]; then
+  case "$TURBOL_EDR_MODEL" in
+    /*) ;;
+    *) if [ -f "$PWD/$TURBOL_EDR_MODEL" ]; then TURBOL_EDR_MODEL="$PWD/$TURBOL_EDR_MODEL"
+       elif [ -f "$ROOT/$TURBOL_EDR_MODEL" ]; then TURBOL_EDR_MODEL="$ROOT/$TURBOL_EDR_MODEL"; fi ;;
+  esac
+  if [ ! -f "$TURBOL_EDR_MODEL" ]; then
+    echo "TURBOL_EDR_MODEL=$TURBOL_EDR_MODEL: no such file (relative paths are tried from the current directory, then the repo root)." >&2
+    exit 1
+  fi
+  export TURBOL_EDR_MODEL
+fi
+cd "$ROOT"
 
 missing=""
 need() { command -v "$1" > /dev/null 2>&1 || missing="$missing  - $2\n"; }

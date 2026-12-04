@@ -51,6 +51,10 @@ object Launcher extends IOApp with ConfigSerialization with OptionUtils with Try
     val envModule: EnvironmentModule = EnvironmentModule()
     val storageModule = StorageModule(configModule, envModule)
     val servicesModule = ServicesModule(storageModule)
+    // Reads TURBOL_EDR_MODEL now, so an unusable model stops the start-up here instead of being found on first use.
+    servicesModule.turbulenceStore.model.foreach(m =>
+      log.warn("LOCAL PREVIEW: drawing EDR through a model", safe("name", m.name), safe("trainedAt", m.trainedAt))
+    )
     val appModule: AppModule = AppModule(
       backgroundJobsModule = BackgroundJobsModule(storageModule, servicesModule),
       configModule = configModule,

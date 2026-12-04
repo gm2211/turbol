@@ -322,7 +322,7 @@ final class VolumeSampler {
         val blockRow = j / step * bx
         var i = 0
         while (i < nx) {
-          val v = layer.data.get(row + i) & 0xff
+          val v = layer.byteAt(row + i) & 0xff
           if (v != 0xff) {
             val b = blockRow + i / step
             valid(b) += 1

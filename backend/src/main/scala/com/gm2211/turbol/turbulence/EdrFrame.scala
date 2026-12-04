@@ -14,9 +14,19 @@ import scala.collection.immutable.SortedMap
  * EDR on one altitude level of the HRRR grid, stored one byte per grid point (see [[EdrLayer.encode]]) so a full
  * nowcast (51 levels) is ~100 MB and can live in a memory-mapped file instead of on the heap.
  */
-final case class EdrLayer(levelFt: Int, data: ByteBuffer) {
+final case class EdrLayer(levelFt: Int, data: ByteBuffer, remap: Array[Byte] = null) {
+
+  /**
+   * The stored code at a grid point, run through [[remap]] when an [[EdrModel]] is active (a 256-entry table indexed by
+   * the raw code, so the memory-mapped buffer is never copied). Every reader of a layer's bytes goes through this.
+   */
+  def byteAt(flatIndex: Int): Byte = {
+    val raw = data.get(flatIndex)
+    if (remap == null) raw else remap(raw & 0xff)
+  }
+
   def edrAtIndex(flatIndex: Int): Double =
-    if (flatIndex < 0) Double.NaN else EdrLayer.decode(data.get(flatIndex))
+    if (flatIndex < 0) Double.NaN else EdrLayer.decode(byteAt(flatIndex))
 }
 
 object EdrLayer {
@@ -41,15 +51,23 @@ enum FrameKind {
  * @param issued
  *   the GTG or GFS cycle init time for forecasts, or the valid time for nowcasts
  */
-final case class EdrFrame(kind: FrameKind, validTime: Instant, issued: Instant, levels: SortedMap[Int, EdrLayer]) {
+final case class EdrFrame(
+  kind: FrameKind,
+  validTime: Instant,
+  issued: Instant,
+  levels: SortedMap[Int, EdrLayer],
+  /** Set only while an [[EdrModel]] redraws the frame (local preview): keeps its id, and so every cache key, apart. */
+  modelTag: String = ""
+) {
   val levelsFt: Vector[Int] = levels.keys.toVector
 
   /** Stable id for URLs: a new nowcast or forecast cycle gets a new id, so its map tiles can be cached forever. */
-  val id: String = kind match {
-    case FrameKind.Nowcast => s"n${validTime.getEpochSecond}"
-    case FrameKind.Forecast => s"f${issued.getEpochSecond}-${validTime.getEpochSecond}"
-    case FrameKind.Global => s"g${issued.getEpochSecond}-${validTime.getEpochSecond}"
-  }
+  val id: String =
+    (kind match {
+      case FrameKind.Nowcast => s"n${validTime.getEpochSecond}"
+      case FrameKind.Forecast => s"f${issued.getEpochSecond}-${validTime.getEpochSecond}"
+      case FrameKind.Global => s"g${issued.getEpochSecond}-${validTime.getEpochSecond}"
+    }) + modelTag
 
   /** Flat index of the nearest point of this frame's grid, or -1 outside it. */
   def nearestIndex(lat: Double, lon: Double): Int = kind match {

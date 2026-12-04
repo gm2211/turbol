@@ -44,8 +44,11 @@ final case class TurbulenceStatus(
   thresholds: Map[String, Thresholds],
   coverage: Map[String, Double],
   gtgOutline: Seq[Seq[Double]],
-  global: Option[GlobalLayerInfo]
+  global: Option[GlobalLayerInfo],
+  /** Only while the local-preview EDR model is on (TURBOL_EDR_MODEL); absent from the JSON otherwise. */
+  edrModel: Option[EdrModelInfo] = None
 )
+final case class EdrModelInfo(name: String, trainedAt: String)
 final case class PointTurbulence(
   lat: Double,
   lon: Double,
@@ -188,7 +191,8 @@ final class TurbulenceEndpoint(store: TurbulenceStore, tiles: TileRenderer, volu
             Thresholds.byClass.map { case (k, v) => k.toString -> v },
             Map("south" -> south, "west" -> west, "north" -> north, "east" -> east),
             gtgOutline,
-            globalInfo(data)
+            globalInfo(data),
+            store.model.map(m => EdrModelInfo(m.name, m.trainedAt))
           )
           Ok(status.toJson.deepDropNullValues)
 
