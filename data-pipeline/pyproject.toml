@@ -16,5 +16,8 @@ dependencies = [
     "xarray>=2026.7",
 ]
 
+[dependency-groups]
+modal = ["modal>=1.6"]
+
 [tool.uv]
 package = false

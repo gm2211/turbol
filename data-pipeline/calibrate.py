@@ -33,6 +33,7 @@ import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import gtgn_common as gc  # imports pyproj before eccodes (Linux crash)
 import eccodes
@@ -172,22 +173,22 @@ def sample(fields, obs_list, proj):
     return out
 
 
-def download_gtgn(slot):
+def download_gtgn(slot, tmp=GRIB_TMP):
     name = f"gtgn.t{slot:%H%M}z.3km.grib2"
     url = f"{GTGN_BASE}/gtgn.{slot:%Y%m%d}/{slot:%H}/{name}"
-    dest = GRIB_TMP / f"gtgn.{slot:%Y%m%d}.{name}"
+    dest = tmp / f"gtgn.{slot:%Y%m%d}.{name}"
     if not dest.exists():
         dest.write_bytes(curl([url], timeout=180))
     return dest
 
 
-def download_gtg(valid, levels_m):
+def download_gtg(valid, levels_m, tmp=GRIB_TMP):
     """Range-fetch EDPARM at the wanted levels from the forecast made
     LEAD_H hours before `valid`."""
     cyc = valid - timedelta(hours=LEAD_H)
     url = (f"{DAFS_BASE}/dafs.{cyc:%Y%m%d}/dafs.t{cyc:%H}z.gtg.3km.conus."
            f"f{LEAD_H:03d}.grib2")
-    dest = GRIB_TMP / f"gtg.{valid:%Y%m%d%H}.f{LEAD_H:03d}.grib2"
+    dest = tmp / f"gtg.{valid:%Y%m%d%H}.f{LEAD_H:03d}.grib2"
     if dest.exists():
         return dest
     rows = parse_idx(curl([url + ".idx"], timeout=30).decode())
@@ -203,15 +204,19 @@ def download_gtg(valid, levels_m):
     return dest
 
 
-def collect():
+def collect(calib_dir=CALIB_DIR):
+    """Write matches.json and pireps_raw.json into calib_dir (default
+    data/calib). The GRIB scratch files go in calib_dir/tmp."""
+    calib_dir = Path(calib_dir)
+    grib_tmp = calib_dir / "tmp"
     now = datetime.now(timezone.utc)
     start = (now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     end = now - timedelta(minutes=30)  # let the latest GTGN file land
-    GRIB_TMP.mkdir(parents=True, exist_ok=True)
+    grib_tmp.mkdir(parents=True, exist_ok=True)
 
     print(f"PIREPs {start:%Y-%m-%d %H:%M} -> {end:%Y-%m-%d %H:%M} UTC")
     raw = fetch_pireps(start, end)
-    (CALIB_DIR / "pireps_raw.json").write_text(json.dumps(raw))
+    (calib_dir / "pireps_raw.json").write_text(json.dumps(raw))
     obs = [o for o in map(parse_pirep, raw) if o and start.timestamp() <= o["t"] <= end.timestamp()]
     print(f"  {len(raw)} reports, {len(obs)} usable turbulence reports >= {MIN_ALT_FT} ft")
 
@@ -232,7 +237,8 @@ def collect():
 
         def fetch(slot):
             lv = {gc.level_m_for_ft(ft) for o in groups[slot] for ft in levels_for(o)}
-            return download_gtgn(slot) if product == "gtgn" else download_gtg(slot, lv)
+            return (download_gtgn(slot, grib_tmp) if product == "gtgn"
+                    else download_gtg(slot, lv, grib_tmp))
 
         done = 0
         with ThreadPoolExecutor(4) as pool:
@@ -253,10 +259,10 @@ def collect():
                 if done % 20 == 0:
                     print(f"  {done}/{len(groups)}")
 
-    (CALIB_DIR / "matches.json").write_text(json.dumps(
+    (calib_dir / "matches.json").write_text(json.dumps(
         {"start": start.isoformat(), "end": end.isoformat(), "lead_h": LEAD_H,
          "radii_km": RADII_KM, "obs": obs}, indent=1))
-    print(f"Saved {CALIB_DIR / 'matches.json'}")
+    print(f"Saved {calib_dir / 'matches.json'}")
 
 
 # ---------------------------------------------------------------- analyze --
