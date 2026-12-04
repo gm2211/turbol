@@ -58,7 +58,7 @@ final case class TurbulenceData(
  * Outside the GTG grid, or where GTG has no value, the coarse global layer answers instead; across the last
  * [[LambertGrid.blendCells]] cells inside the grid the two are mixed linearly so there is no seam.
  */
-final class TurbulenceStore(loading: Set[String] = Set.empty) {
+final class TurbulenceStore(loading: Set[String] = Set.empty, val model: Option[EdrModel] = None) {
   private val ref = new AtomicReference(TurbulenceData(None, Vector.empty, loading = loading))
 
   def current: TurbulenceData = ref.get()
