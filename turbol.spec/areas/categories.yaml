@@ -52,3 +52,12 @@ behaviors:
       Light was yellow until Giulio asked for it to be green; lime keeps it distinct from Smooth.
     source:
       text: why is light shown as yellow instead of green
+  - id: daily-pirep-calibration-samples
+    description: >-
+      PIREP-vs-GTG calibration samples are collected twice a day (00:45 and 12:45 UTC) by a Modal job
+      into a Modal Volume, so enough accumulate to train a severity model; one command merges them
+      into the file calibrate.py analyze reads.
+    details: >-
+      data-pipeline/modal_collect.py runs calibrate.py collect against yesterday 00:00 UTC to now, since
+      NOMADS keeps only about two days. Each run is stored under matches/ and pireps_raw/ in the
+      turbol-calib volume; the merge entrypoint de-duplicates reports that appear in overlapping runs.

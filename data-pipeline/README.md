@@ -473,3 +473,23 @@ does; its test reproduces this script's blend at 6 points within 0.008.
 8. Range-fetched one message of the unnamed `disc=0/cat=19/num=50` field
    out of curiosity before deciding not to use it -- turned out to be a
    binary 0/9999 flag, not a turbulence value.
+
+## Daily PIREP calibration samples (Modal)
+
+NOMADS only keeps about two days of GTG data, so one `calibrate.py collect`
+gives few samples. `modal_collect.py` runs it on Modal twice a day (00:45 and
+12:45 UTC) and keeps every run in the Modal Volume `turbol-calib`, so samples
+pile up over weeks. Each run covers yesterday 00:00 UTC up to now, so runs
+overlap; the merge step removes the duplicates.
+
+```bash
+uv sync --group modal                  # installs the modal client
+modal deploy modal_collect.py          # start the schedule
+modal run modal_collect.py::collect_job   # run one collection now
+modal run modal_collect.py::merge      # merge all runs into data/calib/matches.json
+uv run calibrate.py analyze            # then analyze as usual
+```
+
+Data lives in the volume: `matches/<end time>.json` (sampled reports, same
+format as `data/calib/matches.json`) and `pireps_raw/<end time>.json` (raw
+PIREPs). Look at it with `modal volume ls turbol-calib matches`.
