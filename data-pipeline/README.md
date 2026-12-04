@@ -493,3 +493,35 @@ uv run calibrate.py analyze            # then analyze as usual
 Data lives in the volume: `matches/<end time>.json` (sampled reports, same
 format as `data/calib/matches.json`) and `pireps_raw/<end time>.json` (raw
 PIREPs). Look at it with `modal volume ls turbol-calib matches`.
+
+## PIREP severity model (research, `modal_train.py`)
+
+Does a model trained on the stored PIREP samples predict PIREPs better than
+the fixed thresholds the app uses? And can it be tabulated as a remap of the
+EDR volumes? Research only: production classification is unchanged.
+
+```bash
+uv sync --group modal --group train
+modal run modal_train.py     # trains on every matches/*.json in the volume, ~minutes on CPU
+uv run pytest                # offline tests (synthetic reports)
+```
+
+`severity_model.py` holds the pure logic (scikit-learn, no Modal);
+`modal_train.py` reads and merges the volume's samples (`merge_matches`),
+runs it, stores the outputs under `models/<stamp>/` in the volume and downloads
+them: `models/edr_remap.json` (committed), `models/edr_remap_tuned.json`,
+`models/report.json`, `models/results_table.md` and two plots in `out/`.
+
+Evaluation is always by time (latest ~28% holdout, plus 5-fold blocked-by-time
+CV, with a 1 h gap around each test block), never a random split. Intervals
+are 90% block bootstraps over UTC hours, and each model is also compared with
+the current thresholds on the same resamples. Results and verdict:
+[models/REPORT.md](models/REPORT.md).
+
+`edr_remap.json`: `tables[product][altitude][i]` is the PIREP-calibrated EDR
+for raw EDR `i * 0.005` (medium aircraft). The volume model's expected severity
+level (0..4) is mapped to EDR through (0, 0), (0.5, 0.12), (1.5, 0.14),
+(2.5, 0.44), (3.5, 0.79), (4, 1.0), so the existing thresholds on the remapped
+EDR give the model's category. Rows are smoothed, forced monotone, and
+blended back to identity between raw EDR 0.30 and 0.45 (no support above).
+Other weight classes look the table up at EDR x weight factor.
