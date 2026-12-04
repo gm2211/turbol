@@ -61,3 +61,20 @@ behaviors:
       data-pipeline/modal_collect.py runs calibrate.py collect against yesterday 00:00 UTC to now, since
       NOMADS keeps only about two days. Each run is stored under matches/ and pireps_raw/ in the
       turbol-calib volume; the merge entrypoint de-duplicates reports that appear in overlapping runs.
+  - id: pirep-severity-research-model
+    description: >-
+      A research model trained on the stored PIREP-vs-GTG samples is compared with the fixed
+      thresholds as a predictor of PIREPs, and exported as a lookup table (data-pipeline/models/edr_remap.json)
+      for previewing redrawn EDR volumes locally. Production classification does not use it and is
+      unchanged.
+    details: >-
+      data-pipeline/modal_train.py (Modal app turbol-severity-train) trains on every stored sample with
+      time-based evaluation only (latest-part holdout and blocked-by-time CV) and reports Peirce skill,
+      ROC AUC and severity MAE with bootstrap intervals; data-pipeline/models/REPORT.md holds the verdict.
+      The table maps raw EDR and altitude to a PIREP-calibrated EDR for a medium aircraft, so the existing
+      thresholds applied to it give the model's category.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
