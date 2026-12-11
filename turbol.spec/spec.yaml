@@ -23,3 +23,4 @@ areas:
   - areas/airports.yaml
   - areas/deployment.yaml
   - areas/mobile.yaml
+  - areas/edr-model-preview.yaml

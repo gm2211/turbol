@@ -83,6 +83,9 @@ final class TurbulenceDataUpdater(
     with BackendLogging {
   import TurbulenceDataUpdater.*
 
+  /** The local-preview EDR model, if one is on: every GTG frame is read through it (see [[EdrModel]]); disk stays raw. */
+  private def modelled(frame: EdrFrame): EdrFrame = store.model.fold(frame)(_(frame))
+
   private val nowcastDir = dataDir.resolve("nowcast")
   private val forecastDir = dataDir.resolve("forecast")
   private val globalDir = dataDir.resolve("global")
@@ -138,7 +141,7 @@ final class TurbulenceDataUpdater(
       .maxByOption(_.getFileName.toString.toLong)
       .foreach { dir =>
         val valid = Instant.ofEpochSecond(dir.getFileName.toString.toLong)
-        val frame = EdrFrame(FrameKind.Nowcast, valid, valid, mapLayers(dir))
+        val frame = modelled(EdrFrame(FrameKind.Nowcast, valid, valid, mapLayers(dir)))
         store.setNowcast(frame)
         Try(onNewFrames(Seq(frame))): Unit
         log.info("Loaded cached GTGN nowcast", safe("valid", valid))
@@ -183,7 +186,7 @@ final class TurbulenceDataUpdater(
   private def loadHours(cycleDir: Path, issued: Instant, kind: FrameKind): Vector[EdrFrame] =
     subdirs(cycleDir).flatMap { hourDir =>
       hourDir.getFileName.toString.stripPrefix("f").toIntOption.map { hour =>
-        EdrFrame(kind, issued.plus(hour.toLong, ChronoUnit.HOURS), issued, mapLayers(hourDir))
+        modelled(EdrFrame(kind, issued.plus(hour.toLong, ChronoUnit.HOURS), issued, mapLayers(hourDir)))
       }
     }.toVector
 
@@ -213,7 +216,7 @@ final class TurbulenceDataUpdater(
         throw RuntimeException(s"incomplete GTGN file ${file.url}: ${layers.size} levels")
       }
       Files.writeString(dir.resolve(completeMarker), file.url): Unit
-      EdrFrame(FrameKind.Nowcast, file.validTime, file.validTime, layers)
+      modelled(EdrFrame(FrameKind.Nowcast, file.validTime, file.validTime, layers))
     } catch {
       case e: Throwable =>
         log.warn("Failed to fetch GTGN file", safe("url", file.url), unsafe("error", e.getMessage))
@@ -252,7 +255,9 @@ final class TurbulenceDataUpdater(
       val layers = decoding.synchronized(GribDecoder.decodeToLayers(tmp, hourDir, forecastLevelsFt))
       require(layers.size == forecastLevelsFt.size, s"F$hour: got ${layers.size} of ${forecastLevelsFt.size} levels")
       log.info("Fetched GTG forecast hour", safe("hour", hour), safe("messages", messages))
-      EdrFrame(FrameKind.Forecast, cycle.initTime.plus(hour.toLong, ChronoUnit.HOURS), cycle.initTime, layers)
+      modelled(
+        EdrFrame(FrameKind.Forecast, cycle.initTime.plus(hour.toLong, ChronoUnit.HOURS), cycle.initTime, layers)
+      )
     } finally Files.deleteIfExists(tmp): Unit
   }
 

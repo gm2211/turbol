@@ -1,0 +1,74 @@
+id: edr-model-preview
+name: EDR model preview
+prose: >-
+  A local-only way to see what the app would draw if GTG's raw EDR were first mapped through a model
+  trained against PIREPs (data-pipeline/models/edr_remap.json, a lookup table from raw EDR to
+  PIREP-calibrated EDR per altitude, one table for the nowcast and one for the forecast). The owner
+  wants to research whether this is a better predictor of PIREPs, and to preview the redrawn volumes
+  locally before anything reaches production. It is switched on by the TURBOL_EDR_MODEL environment
+  variable, which names the JSON file, and is off unless set. Nothing in the deployment sets it.
+behaviors:
+  - id: edr-model-preview-redraws-everything
+    description: >-
+      With TURBOL_EDR_MODEL set to a valid model file, the backend draws everything from the remapped
+      EDR instead of the raw GTG EDR: the map tiles, the 3D view's volume voxels, the column and point
+      lookups, route analysis and Flight Packs. The remap is applied to nowcast and forecast frames
+      only; the coarse global layer is left as it is. The table is interpolated linearly between the
+      two nearest altitudes of the model (and held constant above and below them), missing values stay
+      missing, and the files cached on disk stay raw so switching the model on or off needs no
+      re-download.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
+  - id: edr-model-preview-off-by-default
+    description: >-
+      With TURBOL_EDR_MODEL unset or empty the backend behaves exactly as it did before the preview
+      existed: the same frame ids, tiles, volumes, lookups and status output, byte for byte.
+      Production never sets it, so it is unchanged.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
+  - id: edr-model-preview-fails-fast
+    description: >-
+      If TURBOL_EDR_MODEL is set but the file is missing, unreadable or invalid (wrong version,
+      altitudes not ascending, a table row of the wrong length, not non-decreasing or out of range, a
+      missing nowcast or forecast table), the backend refuses to start and says which check failed. It
+      never silently runs without the model.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
+  - id: edr-model-preview-caches-never-mix
+    description: >-
+      Frame ids are cache keys that live forever in the browser, in TURBOL_TILE_DIR and in nginx. While
+      a model is on, the id of every nowcast and forecast frame carries a short hash of the model file,
+      so remapped tiles and volumes are never served or stored under a raw frame's id, nor under
+      another model's. Global frames keep their ids.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
+  - id: edr-model-preview-status
+    description: >-
+      /api/turbulence/status names the active model (its name and when it was trained) while one is
+      on, and is unchanged when none is.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04
+  - id: edr-model-preview-local-run
+    description: >-
+      `TURBOL_EDR_MODEL=data-pipeline/models/edr_remap.json ./run.sh` runs the whole local stack with
+      the model on, and dev/README.md says how to compare it with the raw view.
+    source:
+      text: >-
+        I'd like to research if the approach is a better piedictor of pireps + I'd like to be able to
+        redraw the edr volumes (maybe we need another model) and preview those locally
+      reference: Giulio, 2026-12-04

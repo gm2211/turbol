@@ -197,7 +197,7 @@ object FlightPack {
       val base = li * rowCount * grid.cols
       flatIndex.indices.foreach { k =>
         val idx = flatIndex(k)
-        out(base + k) = layer.filter(_ => idx >= 0).fold(EdrLayer.missing)(_.data.get(idx))
+        out(base + k) = layer.filter(_ => idx >= 0).fold(EdrLayer.missing)(_.byteAt(idx))
       }
       // Delta along the route, last row first so each row is subtracted from the original row before it.
       (rowCount - 1 until 0 by -1).foreach { r =>

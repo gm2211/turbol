@@ -175,8 +175,8 @@ final class TileRenderer {
   private def draw(gtg: Option[EdrLayer], global: Option[EdrLayer], z: Int, x: Int, y: Int): Array[Byte] = {
     val (image, pixels) = newTile()
     val (south, west, north, east) = LambertGrid.boundingBox
-    val gtgData = gtg.map(_.data).orNull
-    val globalData = global.map(_.data).orNull
+    val gtgData = gtg.orNull
+    val globalData = global.orNull
     val sinTheta = new Array[Double](tileSize)
     val cosTheta = new Array[Double](tileSize)
     val inLon = new Array[Boolean](tileSize)
@@ -209,13 +209,13 @@ final class TileRenderer {
           val j = rint(fj).toInt
           if (i >= 0 && i < LambertGrid.nx && j >= 0 && j < LambertGrid.ny) {
             edge = LambertGrid.edgeDistance(fi, fj)
-            g = gtgData.get(j * LambertGrid.nx + i)
+            g = gtgData.byteAt(j * LambertGrid.nx + i)
           }
         }
         pixels(row + px) =
           if (g != noData && edge >= blend) g
           else {
-            val o = if (globalData == null) noData else globalData.get(globalRow + globalCol(px))
+            val o = if (globalData == null) noData else globalData.byteAt(globalRow + globalCol(px))
             if (o == noData) g
             else if (g == noData) o
             else {
