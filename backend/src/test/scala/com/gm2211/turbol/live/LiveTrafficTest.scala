@@ -42,7 +42,7 @@ class LiveTrafficTest extends BaseTest {
     AircraftClass.fromAdsb(Some("A1"), Some("C172")) shouldBe AircraftClass.Light
   }
 
-  test("covers a viewport with 250 nm circles that leave no gaps") {
+  test("live-map/wide-views-fill-in: covers a viewport with 250 nm circles that leave no gaps") {
     val cells = LiveTrafficService.cellsCovering(24, -125, 50, -66)
     cells.size should be > 30
     cells.size should be <= 120
@@ -56,7 +56,7 @@ class LiveTrafficTest extends BaseTest {
     }
   }
 
-  test("a view too wide for the cell budget keeps the cells around its centre") {
+  test("live-map/wide-views-fill-in: a view too wide for the cell budget keeps the cells around its centre") {
     val cells = LiveTrafficService.cellsCovering(-60, -180, 80, 180) // most of the world
     cells.size shouldBe 120
     cells.exists(c => math.abs(c.lat - 7.5) < 3 && math.abs(c.lon) < 10) shouldBe true // centre is covered
@@ -79,7 +79,9 @@ class LiveTrafficTest extends BaseTest {
     2 * 6371 * math.asin(math.sqrt(a))
   }
 
-  test("matches a live aircraft to its route only when it is flying that leg") {
+  test(
+    "live-map/add-flight-by-route: route-analysis/lookup-flight-by-number: follow-flight/route-only-if-heading-there: matches a live aircraft to its route only when it is flying that leg"
+  ) {
     val mdwSrq = FlightRoute(
       "SWA2767",
       Some("WN2767"),
@@ -111,7 +113,7 @@ class LiveTrafficTest extends BaseTest {
     mdwSrq.isFlownBy(at(27.6, -82.4, 0)) shouldBe true // on approach, any heading
   }
 
-  test("reads routeset stops and matches one leg of a multi-leg route") {
+  test("live-map/add-flight-by-route: reads routeset stops and matches one leg of a multi-leg route") {
     val stops = LiveTrafficClient.parseRouteSet(
       """[{"callsign":"UAL123","_airport_codes_iata":"ORD-SAN-DEN","_airports":[
         |{"iata":"ORD","icao":"KORD","lat":41.97,"lon":-87.90},

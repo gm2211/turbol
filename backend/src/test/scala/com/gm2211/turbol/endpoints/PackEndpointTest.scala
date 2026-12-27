@@ -48,7 +48,7 @@ class PackEndpointTest extends BaseTest {
 
   private val manifestUri = "/api/packs/manifest?o=40.6413,-73.7781&d=33.9416,-118.4085&dep=2026-01-15T14:00:00Z"
 
-  test("the manifest lists one slab per usable frame, and each slab URL serves that slab") {
+  test("deployment/egress-budget: the manifest lists one slab per usable frame, and each slab URL serves that slab") {
     val response = get(manifestUri)
     response.status shouldBe Status.Ok
     response.headers.get[`Cache-Control`].map(_.values.toList.map(_.toString)) shouldBe Some(List("no-cache"))
@@ -84,7 +84,9 @@ class PackEndpointTest extends BaseTest {
     body(plain) shouldBe bytes
   }
 
-  test("just after the server starts, the manifest asks the phone to come back until every source is checked") {
+  test(
+    "offline-flight/usable-from-gate-until-airborne: just after the server starts, the manifest asks the phone to come back until every source is checked"
+  ) {
     val starting = new TurbulenceStore(loading = TurbulenceDataUpdater.sources)
     // The first GTG hours are in, the rest and the other sources on their way.
     starting.setForecast(store.current.forecast.take(2))
@@ -119,7 +121,7 @@ class PackEndpointTest extends BaseTest {
       Status.NotFound
   }
 
-  test("ping answers with a small, never-cached body") {
+  test("offline-flight/updates-in-short-windows: ping answers with a small, never-cached body") {
     val response = get("/api/ping")
     response.status shouldBe Status.Ok
     response.headers.get[`Cache-Control`].map(_.values.toList.map(_.toString)) shouldBe Some(List("no-store"))

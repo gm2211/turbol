@@ -47,20 +47,24 @@ class ServerLoading extends Error {
   }
 }
 
-/** Fetch with a deadline: a crawling plane link counts as no link. Statuses in `allow` come back like a 200. */
-async function fetchWithin(
+/**
+ * Fetch and read the body within one deadline: a crawling plane link counts as no link, also when it stalls after the
+ * headers. Statuses in `allow` come back like a 200.
+ */
+async function fetchWithin<T>(
   f: typeof fetch,
   url: string,
   timeoutMs: number,
+  read: (res: Response) => Promise<T>,
   init: RequestInit = {},
   allow: number[] = []
-): Promise<Response> {
+): Promise<T> {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), timeoutMs)
   try {
     const res = await f(url, { ...init, signal: abort.signal })
     if (!res.ok && !allow.includes(res.status)) throw new Unreachable(`${url}: HTTP ${res.status}`)
-    return res
+    return await read(res)
   } catch (e) {
     throw e instanceof Unreachable ? e : new Unreachable(`${url}: ${e}`)
   } finally {
@@ -77,9 +81,12 @@ function expectType(res: Response, type: string) {
 /** /api/ping: true only when Turbol itself answered, quickly. */
 export async function ping(f: typeof fetch = fetch, timeoutMs = 5000): Promise<boolean> {
   try {
-    const res = await fetchWithin(f, '/api/ping', timeoutMs, { cache: 'no-store' })
-    expectType(res, 'application/json')
-    return (await res.json())?.ok === 'turbol'
+    const read = async (res: Response) => {
+      expectType(res, 'application/json')
+      return res.json()
+    }
+    const body = await fetchWithin(f, '/api/ping', timeoutMs, read, { cache: 'no-store' })
+    return body?.ok === 'turbol'
   } catch {
     return false
   }
@@ -90,18 +97,23 @@ export async function fetchManifest(
   f: typeof fetch = fetch,
   timeoutMs = 20000
 ): Promise<PackManifest> {
-  const res = await fetchWithin(f, manifestUrl(flight), timeoutMs, { cache: 'no-store' }, [503])
-  expectType(res, 'application/json')
+  const read = async (res: Response) => {
+    expectType(res, 'application/json')
+    // Turbol's own 503 is JSON; a captive portal's or the host's error page isn't.
+    const body = res.status === 503 ? await res.json().catch(() => undefined) : await res.json()
+    return { status: res.status, url: res.url, body }
+  }
+  const url = manifestUrl(flight)
+  const res = await fetchWithin(f, url, timeoutMs, read, { cache: 'no-store' }, [503])
   if (res.status === 503) {
-    // Turbol's own 503 (JSON, which a captive portal or the host's error page isn't): just restarted, still loading.
-    const body = await res.json().catch(() => undefined)
-    if (body?.loading !== true) throw new Unreachable(`${res.url}: HTTP 503`)
-    const after = Number(body.retryAfterSeconds)
+    // Turbol has just restarted and is still loading.
+    if (res.body?.loading !== true) throw new Unreachable(`${res.url}: HTTP 503`)
+    const after = Number(res.body.retryAfterSeconds)
     throw new ServerLoading(
       Number.isFinite(after) ? Math.min(300, Math.max(10, after)) * 1000 : 30_000
     )
   }
-  const m = (await res.json()) as PackManifest
+  const m = res.body as PackManifest
   if (m?.version !== packVersion || !Array.isArray(m.frames))
     throw new Error(`Unexpected pack version ${m?.version}: reload Turbol to update it`)
   return m
@@ -148,20 +160,20 @@ export async function syncFlight(
       return { status: 'loading', flight, retryAfterMs: e.retryAfterMs }
     throw e
   }
-  if (sameFrames(manifest, flight.manifest)) {
-    const current = await savePack(store, flight, {
-      manifest,
-      pending: undefined,
-      checkedAt: now()
-    })
+  // Listing the pack as pending before looking for its slabs keeps a clean-up running meanwhile from deleting any.
+  const { working, missing } = await exclusively(async () => {
+    const same = sameFrames(manifest, flight.manifest)
+    const working = same ? flight : await savePack(store, flight, { pending: manifest })
+    const missing: PackFrameInfo[] = []
+    for (const fr of downloadOrder(manifest.frames, now()))
+      if (!(await store.hasSlab(fr.url))) missing.push(fr)
+    return { working, missing }
+  })
+  if (sameFrames(manifest, flight.manifest) && missing.length === 0) {
+    const current = await usePack(store, flight, manifest, now())
     await cleanUp(store)
     return { status: 'current', flight: current }
   }
-
-  const working = await savePack(store, flight, { pending: manifest })
-  const missing: PackFrameInfo[] = []
-  for (const fr of downloadOrder(manifest.frames, now()))
-    if (!(await store.hasSlab(fr.url))) missing.push(fr)
   const total = manifest.frames.length
   let done = total - missing.length
   options.onProgress?.({ done, total })
@@ -172,9 +184,11 @@ export async function syncFlight(
     while (queue.length > 0 && !failure) {
       const fr = queue.shift()!
       try {
-        const res = await fetchWithin(f, fr.url, options.slabTimeoutMs ?? 60000)
-        expectType(res, 'application/octet-stream')
-        const bytes = new Uint8Array(await res.arrayBuffer())
+        const read = async (res: Response) => {
+          expectType(res, 'application/octet-stream')
+          return new Uint8Array(await res.arrayBuffer())
+        }
+        const bytes = await fetchWithin(f, fr.url, options.slabTimeoutMs ?? 60000, read)
         if (bytes.length !== slabSize(manifest, fr))
           throw new Unreachable(
             `${fr.url}: ${bytes.length} bytes, expected ${slabSize(manifest, fr)}`
@@ -194,7 +208,7 @@ export async function syncFlight(
     throw failure
   }
 
-  const updated = await savePack(store, flight, { manifest, pending: undefined, checkedAt: now() })
+  const updated = await usePack(store, flight, manifest, now())
   await cleanUp(store)
   return { status: 'updated', flight: updated }
 }
@@ -215,10 +229,45 @@ async function savePack(
   return stored ?? { ...flight, ...fields }
 }
 
+/**
+ * Switches a flight to a pack, but only while every one of its slabs is on the phone: a clean-up in another tab, whose
+ * download replaced the pending pack, may have deleted some. The flight keeps what it has and the next try refetches.
+ */
+function usePack(
+  store: FlyStore,
+  flight: SavedFlight,
+  manifest: PackManifest,
+  checkedAt: number
+): Promise<SavedFlight> {
+  return exclusively(async () => {
+    if ((await store.flights()).some((f) => f.id === flight.id))
+      for (const fr of manifest.frames)
+        if (!(await store.hasSlab(fr.url)))
+          throw new Error('part of the download was cleared; Turbol fetches it again.')
+    return savePack(store, flight, { manifest, pending: undefined, checkedAt })
+  })
+}
+
+let queue: Promise<unknown> = Promise.resolve()
+
+/**
+ * Runs `body` while no other slab bookkeeping (listing, switching, clean-up) runs, in this tab or, where the browser has
+ * Web Locks, another: each reads the flights and then changes what is stored, and must not interleave.
+ */
+function exclusively<T>(body: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks
+  if (locks) return locks.request('turbol-slabs', body) as Promise<T>
+  const run = queue.then(body)
+  queue = run.catch(() => undefined)
+  return run
+}
+
 /** Deletes the slabs no saved flight lists any more. */
-export async function cleanUp(store: FlyStore): Promise<void> {
-  const keep = referencedSlabs(await store.flights())
-  for (const url of await store.slabUrls()) if (!keep.has(url)) await store.deleteSlab(url)
+export function cleanUp(store: FlyStore): Promise<void> {
+  return exclusively(async () => {
+    const keep = referencedSlabs(await store.flights())
+    for (const url of await store.slabUrls()) if (!keep.has(url)) await store.deleteSlab(url)
+  })
 }
 
 /** Forgets a flight and the slabs only it needed. */

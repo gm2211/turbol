@@ -83,7 +83,9 @@ class TurbulenceTest extends BaseTest {
     frame.edrAt(39.0, -98.0, 45000) shouldBe 0.20 +- 0.001
   }
 
-  test("nowcast dominates at its valid time and hands over to the forecast within an hour") {
+  test(
+    "turbulence-data/nowcast-blended-into-first-hour: nowcast dominates at its valid time and hands over to the forecast within an hour"
+  ) {
     val t0 = Instant.parse("2026-10-07T00:00:00Z")
     val store = new TurbulenceStore
     store.setNowcast(uniformFrame(FrameKind.Nowcast, t0, Map(35000 -> 0.30)))

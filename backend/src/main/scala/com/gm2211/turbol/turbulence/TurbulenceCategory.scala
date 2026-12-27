@@ -33,7 +33,9 @@ object AircraftClass {
     AircraftClass.values.find(_.toString.equalsIgnoreCase(s)).toRight(s"unknown aircraft class $s")
   }
 
-  private val heavyTypes = Set("B74", "B77", "B78", "B76", "A33", "A34", "A35", "A38", "MD1", "IL9", "A30")
+  // Prefixes. "A310" and "DC10" are spelt out: "A31" would take in the A318 and A319.
+  private val heavyTypes =
+    Set("B74", "B77", "B78", "B76", "A30", "A310", "A33", "A34", "A35", "A38", "MD1", "DC10", "IL9")
 
   /** ICAO type designators of aircraft under ~34 t (ADS-B categories A1/A2): pistons, turboprops, business jets. */
   private val lightTypes = Set(

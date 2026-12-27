@@ -27,7 +27,9 @@ class GlobalLayerTest extends BaseTest {
     GlobalGrid.nearestIndex(0, 179.99) shouldBe GlobalGrid.nearestIndex(0, -180)
   }
 
-  test("TI1 maps to EDR through the fitted table: knots exactly, monotone between, extended above") {
+  test(
+    "turbulence-data/global-layer-matches-gtg: TI1 maps to EDR through the fitted table: knots exactly, monotone between, extended above"
+  ) {
     val table = GfsTurbulence.table
     table.levelsFt.indices.foreach { k =>
       table.ti1(k).zip(table.edr(k)).foreach { case (x, y) => GfsTurbulence.edrFromTi1(k, x) shouldBe y +- 1e-9 }
@@ -39,7 +41,7 @@ class GlobalLayerTest extends BaseTest {
     }
   }
 
-  test("deformation of a pure northward shear u = k * y is k") {
+  test("turbulence-data/global-layer-matches-gtg: deformation of a pure northward shear u = k * y is k") {
     val k = 2e-5
     val earthRadius = 6371229.0
     val u = Array.tabulate(GlobalGrid.nx * GlobalGrid.ny)(p =>
@@ -52,7 +54,9 @@ class GlobalLayerTest extends BaseTest {
     ).foreach(lat => deform(GlobalGrid.nearestIndex(lat, 10)).toDouble shouldBe k +- 1e-9)
   }
 
-  test("outside GTG the global layer answers, inside GTG wins, and the edge is a blend") {
+  test(
+    "turbulence-data/global-layer-outside-gtg: outside GTG the global layer answers, inside GTG wins, and the edge is a blend"
+  ) {
     val store = new TurbulenceStore
     store.setForecast(Vector(uniformFrame(FrameKind.Forecast, t0, Map(35000 -> 0.02))))
     store.setGlobal(
@@ -127,6 +131,27 @@ class GlobalLayerTest extends BaseTest {
     json.get[Double]("globalCellKm") shouldBe Right(volume.globalCellKm)
     sameInts("globalVoxels", volume.globalVoxels)
     volume.voxels.length should be > 0
+  }
+
+  test("view-3d/volume-voxels: outside GTG the global layer is drawn in larger 1.5 degree blocks, a voxel per level") {
+    val gtg = uniformFrame(FrameKind.Nowcast, t0, Map(30000 -> 0.20, 35000 -> 0.20))
+    val global = uniformFrame(FrameKind.Global, t0, Map(30000 -> 0.20, 35000 -> 0.20))
+    val volume = VolumeSampler().volume(gtg, Some(global), 8)
+    volume.globalCellKm shouldBe 1.5 * 111.2 +- 2.0
+    volume.globalCellKm should be > 5 * volume.cellKm
+    // Global blocks are where GTG isn't, and each point's levels come out to be stacked into columns.
+    val raw = volume.globalVoxels
+    // Not `.toVector`: the loggers' list conversion would wrap the array instead.
+    val voxels: Vector[Int] = Vector.tabulate(raw.length)(raw(_))
+    val at: Vector[Int] = Vector.range(0, voxels.size, 4)
+    at should not be empty
+    val points: Map[(Int, Int), Vector[Int]] = at.groupMap(i => (voxels(i), voxels(i + 1)))(i => voxels(i + 2))
+    points.keys.foreach { key =>
+      LambertGrid.nearestIndex(key._1 / 100.0, key._2 / 100.0) should be < 0
+    }
+    points.values.foreach(levels => levels.map(volume.globalLevelsFt).sorted shouldBe Vector(30000, 35000))
+    val lats: Vector[Int] = points.keys.map(_._1).toVector.distinct.sorted
+    lats.zip(lats.tail).map { case (a, b) => b - a }.min shouldBe 150 +- 1
   }
 
   test("the gzipped binary volume decodes back to the same volume") {
@@ -259,7 +284,9 @@ class GlobalLayerTest extends BaseTest {
     }
   }
 
-  test("WAFS levels bracket GTG altitudes and the blend rises with either input") {
+  test(
+    "turbulence-data/global-layer-uses-wafs: WAFS levels bracket GTG altitudes and the blend rises with either input"
+  ) {
     Wafs.bracket(30000) shouldBe ((Wafs.table.levelsFl.indexOf(300), 0.0))
     val (k, t) = Wafs.bracket(35000)
     Wafs.table.levelsFl(k) shouldBe 340
@@ -275,7 +302,9 @@ class GlobalLayerTest extends BaseTest {
     Wafs.blend(level, 2.0, 2.0) should be <= 1.0
   }
 
-  test("a WAFS image decodes to the fitted EDR of its ramp colour, nothing poleward of 76 degrees") {
+  test(
+    "turbulence-data/global-layer-uses-wafs: a WAFS image decodes to the fitted EDR of its ramp colour, nothing poleward of 76 degrees"
+  ) {
     import java.awt.image.BufferedImage
     val image = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB)
     val orange = Wafs.table.ramp(9) // step 10

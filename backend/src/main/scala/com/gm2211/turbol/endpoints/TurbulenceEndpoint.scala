@@ -100,6 +100,12 @@ object TurbulenceEndpoint {
   private val gtgOutline: Seq[Seq[Double]] =
     LambertGrid.outline().map { case (lat, lon) => Seq(math.rint(lat * 100) / 100, math.rint(lon * 100) / 100) }
 
+  /** Whether `publicId` still names the current nowcast (and the GFS cycle drawn under it). */
+  def isCurrentNowcast(store: TurbulenceStore, publicId: String): Boolean = {
+    val data = store.current
+    data.nowcast.exists(f => frameId(f, data) == publicId)
+  }
+
   /** Tile URLs may name this instead of a frame id, so the map can request tiles before it has fetched the status. */
   val latestNowcast = "latest"
 
@@ -208,7 +214,7 @@ final class TurbulenceEndpoint(store: TurbulenceStore, tiles: TileRenderer, volu
               val etag = Option.when(id == publicId)(tileETag(publicId, level, z, x, y))
               def save(png: Array[Byte]): IO[Unit] = IO.blocking {
                 TileFiles.write(publicId, level, z, x, y, png)
-                if (id == latestNowcast) TileFiles.pointLatest(publicId)
+                if (id == latestNowcast) TileFiles.pointLatest(publicId, isCurrentNowcast(store, publicId))
               }
               // A frame id names immutable data; "latest" moves every 15 minutes.
               val tileMaxAge = 7.days

@@ -44,7 +44,8 @@ object AirportsEndpoint {
     query: String,
     limit: Int
   ): Seq[com.gm2211.turbol.objects.internal.model.airports.Airport] =
-    searches.get(s"$limit:${query.trim.toUpperCase}", () => service.search(query, limit).get)
+    // The search runs on the text the answer is cached under: a stray space must not cache an empty answer for it.
+    searches.get(s"$limit:${query.trim.toUpperCase}", () => service.search(query.trim, limit).get)
 
   /** The airport with this IATA or ICAO code, as the analysis takes it; the search the page would make, shared. */
   def place(service: AirportsService, code: String): Option[Place] = {

@@ -26,3 +26,20 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = ["B905"]  # zip(strict=) is style here; arrays are built pairwise
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B"]
+# The first JFK-LAX sampling prototypes, kept as written: unused imports and placeholder-free
+# f-strings only. The maintained pipeline modules are linted in full.
+"route.py" = ["F401", "F541", "F841"]
+"route_forecast.py" = ["F401", "F541", "B023"]
+"plot.py" = ["F401"]
+"inspect_gtg.py" = ["F401"]

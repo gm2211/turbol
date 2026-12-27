@@ -1,0 +1,15 @@
+id: python-severity-model-offline
+valid:
+  - |
+    import json
+    import numpy as np
+    from datetime import datetime
+invalid:
+  - |
+    import requests
+  - |
+    import modal
+  - |
+    from subprocess import run
+  - |
+    import urllib.request

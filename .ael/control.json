@@ -1,0 +1,4 @@
+{
+  "source": "frontend/src/fly/geo.ts",
+  "import": "import { hexRgb } from '../components/turbulence/color'"
+}

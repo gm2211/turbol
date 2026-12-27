@@ -53,7 +53,7 @@ class StaticFrontendTest extends BaseTest {
     get("/api/nothing").status shouldBe Status.NotFound
   }
 
-  test("robots.txt is served as the file, not the app's index.html") {
+  test("deployment/egress-budget: robots.txt is served as the file, not the app's index.html") {
     val robots = get("/robots.txt")
     robots.status shouldBe Status.Ok
     contentType(robots) shouldBe "text/plain"

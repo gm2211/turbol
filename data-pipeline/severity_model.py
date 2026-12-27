@@ -330,7 +330,7 @@ def plot_remap(tables):
         for alt, c in ((10000, "#4c78a8"), (22000, "#59a14f"), (34000, "#e15759"), (42000, "#b07aa1")):
             ax.plot(edr, rows[ALTITUDES_FT.index(alt)], color=c, label=f"{alt:,} ft")
         ax.plot(edr, edr, "k:", label="identity")
-        for thr, name in ((0.12, "Light"), (0.14, "Moderate")):
+        for thr in (0.12, 0.14):  # Light, Moderate
             ax.axhline(thr, color="#999", lw=0.8)
         ax.set_xlim(0, 0.6)
         ax.set_ylim(0, 0.6)
@@ -353,7 +353,7 @@ def plot_skill(results):
     for r, p in enumerate(PRODUCTS):
         for c, m in enumerate(METRICS):
             ax = axes[r, c]
-            for j, (kind, color, off) in enumerate((("holdout", "#e15759", -0.15), ("cv", "#4c78a8", 0.15))):
+            for kind, color, off in ((("holdout", "#e15759", -0.15), ("cv", "#4c78a8", 0.15))):
                 mod = results[p][kind]["models"]
                 y = np.arange(len(names)) + off
                 est = np.array([mod[n][m]["est"] for n in names], float)
@@ -409,7 +409,7 @@ def run(doc, n_boot=1000, now=None):
                "n_by_intensity": {k: sum(o["intensity"] == k for o in obs)
                                   for k in sorted({o["intensity"] for o in obs})},
                "edr_quantiles_at_reports": {}}
-    tables, tuned_tables, models = {}, {}, {}
+    tables, tuned_tables = {}, {}
     for p in PRODUCTS:
         a = build_arrays(obs, p)
         e = a["e0"]

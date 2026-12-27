@@ -87,7 +87,7 @@
         </div>
         <div class="muted" v-if="loadState">{{ loadState }}</div>
         <div class="muted" v-else-if="corridorShown">
-          {{ corridorCells.length.toLocaleString() }} rough blocks around the flight
+          {{ corridorCellList.length.toLocaleString() }} rough blocks around the flight
         </div>
         <div class="muted" v-else-if="storeVersion">
           {{ visible.count.toLocaleString() }} turbulence columns shown
@@ -172,7 +172,15 @@ import {
   overlayRgba,
   prefetchVolume
 } from '@/api/turbulence'
-import { basemapLayer, blue, ftToM, hexRgb, tooltipStyle } from '@/components/turbulence/scene3d'
+import {
+  basemapLayer,
+  blue,
+  ftToM,
+  heightM,
+  hexRgb,
+  tooltipStyle
+} from '@/components/turbulence/scene3d'
+import { columnTooltipHtml, shownBand, visibleColumns } from '@/components/turbulence/columns'
 import {
   type ColumnBatch,
   type VolumeMessage,
@@ -183,19 +191,22 @@ import { planeFill, planePath, ringColor } from '@/components/turbulence/planeIc
 import { decodeVolume } from '@/components/turbulence/volumeCodec'
 import { VolumeProfiles, levelNear } from '@/components/turbulence/volumeProfile'
 import { useMobile } from '@/util/useMobile'
-import { BlockIndex, type RouteStep, routeSteps } from '@/components/turbulence/routeBlocks'
+import { BlockIndex, routeSteps } from '@/components/turbulence/routeBlocks'
 import CorridorProjections from '@/components/turbulence/CorridorProjections.vue'
 import {
   type Corridor,
+  type CorridorCell,
+  type RouteSegment,
   type WhatIf,
   type WhatIfPoint,
   corridorCategory,
+  corridorCells,
+  corridorSegments,
   fetchCorridor,
   noChange,
   whatIfPath
 } from '@/components/turbulence/corridor'
 import { pointAt } from '@/api/flights'
-import { destination as destinationOf } from '@/fly/geo'
 import type { Route3D, RoutePoint } from '@/api/flights'
 // Inlined into this chunk: a separate worker file was one more round trip before anything could draw.
 import VolumeWorker from '@/components/turbulence/volumeWorker?worker&inline'
@@ -245,12 +256,8 @@ const showLight = ref(true)
 const exaggeration = ref(30)
 const fps = ref(0)
 
-/**
- * Height in deck.gl metres for an altitude at a latitude. Web Mercator draws heights 1/cos(lat) taller, as it does
- * widths (twice as tall at 60°N as at the equator), so this undoes that: one altitude stands equally high everywhere.
- */
-const z = (ft: number, lat: number) =>
-  ft * ftToM * exaggeration.value * Math.cos((lat * Math.PI) / 180)
+/** Height in deck.gl metres at this view's vertical exaggeration (see heightM). */
+const z = (ft: number, lat: number) => heightM(ft, lat, exaggeration.value)
 const maxPitch = 85
 
 function emptyBatch(n: number): ColumnBatch {
@@ -281,26 +288,10 @@ function append(batch: ColumnBatch) {
   storeVersion.value++
 }
 
-const lightIndex = columnCategories.indexOf('Light')
-
-/** The columns inside the rail's band (cut to it), as indexes into the store plus their cut extents. */
+/** The columns inside the rail's band (see visibleColumns). */
 const visible = computed(() => {
   void storeVersion.value
-  const [lo, hi] = props.band
-  const halfGap = 500
-  const index = new Uint32Array(storeLength)
-  const bottom = new Float32Array(storeLength)
-  const top = new Float32Array(storeLength)
-  let count = 0
-  for (let i = 0; i < storeLength; i++) {
-    if (store.topLevelFt[i]! < lo || store.levelFt[i]! > hi) continue
-    if (!showLight.value && store.category[i] === lightIndex) continue
-    index[count] = i
-    bottom[count] = Math.max(store.bottomFt[i]!, lo - halfGap)
-    top[count] = Math.min(store.topFt[i]!, hi + halfGap)
-    count++
-  }
-  return { count, index, bottom, top }
+  return visibleColumns(store, storeLength, props.band, showLight.value)
 })
 
 // The same neutral plane as the 2D map: slate fill, white outline.
@@ -496,101 +487,20 @@ async function loadCorridor() {
 const cellCategory = (k: number, l: number, o: number) =>
   corridorCategory(corridor.value!, k, l, o, factor.value, mediumThresholds.value)
 
-/**
- * The what-if flight as half-steps: each point's cell reaches halfway to its neighbours, so the first half of a
- * step takes the color of the cell it starts in and the second half the one it ends in.
- */
-function corridorSegments(): RouteSegment[] {
-  const p = whatIfPoints.value
-  const out: RouteSegment[] = []
-  for (let k = 0; k + 1 < p.length; k++) {
-    const a: [number, number, number] = [p[k]!.lon, p[k]!.lat, p[k]!.altitudeFt]
-    const b: [number, number, number] = [p[k + 1]!.lon, p[k + 1]!.lat, p[k + 1]!.altitudeFt]
-    const mid: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
-    out.push({ from: a, to: mid, point: k, block: cellCategory(k, p[k]!.level, p[k]!.offset) })
-    out.push({
-      from: mid,
-      to: b,
-      point: k + 1,
-      block: cellCategory(k + 1, p[k + 1]!.level, p[k + 1]!.offset)
-    })
-  }
-  return out
-}
-
-interface CorridorCell {
-  position: [number, number, number]
-  /** Half-sizes in metres: along the track, across it, and up (in feet, lifted at draw time). */
-  along: number
-  across: number
-  /** Yaw in degrees, counter-clockwise from east, as deck.gl turns meshes. */
-  yaw: number
-  category: number
-  /** The (what-if) flight flies through it. */
-  onPath: boolean
-  k: number
-  level: number
-  offset: number
-}
-
-/**
- * Every Light-or-worse corridor cell as a box: as long as the stretch between the midpoints to its neighbours, one
- * offset step wide and one level tall, turned to the track. Smooth air isn't drawn, as in the frame's blocks.
- */
-const corridorCells = computed<CorridorCell[]>(() => {
+const corridorCellList = computed<CorridorCell[]>(() => {
   const c = corridor.value
-  const points = props.route?.points ?? []
   if (!c || !corridorShown.value) return []
-  const path = whatIfPoints.value
-  const nl = c.levelsFt.length
-  const no = c.offsetsKm.length
-  const acrossM = (c.offsetsKm[1]! - c.offsetsKm[0]!) * 500 * 0.92
-  // Where each offset column is at each point.
-  const where = whatIfPath(c, points, noChange).map((wp, k) =>
-    c.offsetsKm.map((km) =>
-      km === 0
-        ? [points[k]!.lat, points[k]!.lon]
-        : (destinationOf(points[k]!.lat, points[k]!.lon, wp.trackDeg + 90, km) as [number, number])
-    )
-  )
-  const cells: CorridorCell[] = []
-  for (let k = 0; k < points.length; k++) {
-    const prev = points[Math.max(k - 1, 0)]!
-    const next = points[Math.min(k + 1, points.length - 1)]!
-    const alongM = ((next.distanceKm - prev.distanceKm) / 2) * 500 * 0.96
-    const track = path[k]!.trackDeg
-    for (let l = 0; l < nl; l++) {
-      const ft = points[k]!.altitudeFt + c.levelsFt[l]!
-      if (ft < 0) continue
-      for (let o = 0; o < no; o++) {
-        const category = cellCategory(k, l, o)
-        if (category < 1) continue
-        const [lat, lon] = where[k]![o]!
-        cells.push({
-          position: [lon!, lat!, ft],
-          along: alongM,
-          across: acrossM,
-          yaw: 90 - track,
-          category,
-          onPath: path[k]!.level === l && path[k]!.offset === o,
-          k,
-          level: l,
-          offset: o
-        })
-      }
-    }
-  }
-  return cells
+  return corridorCells(c, props.route?.points ?? [], whatIfPoints.value, cellCategory)
 })
 
 function corridorLayers(): Layer[] {
   const colors = columnCategories.map((c) => hexRgb(categoryColors[c]))
   const half = (corridor.value!.levelsFt[1]! - corridor.value!.levelsFt[0]!) / 2
-  const triggers = [exaggeration.value, corridorCells.value]
+  const triggers = [exaggeration.value, corridorCellList.value]
   const layers: Layer[] = [
     new SimpleMeshLayer<CorridorCell>({
       id: 'corridor',
-      data: corridorCells.value,
+      data: corridorCellList.value,
       mesh: cube,
       getPosition: (d) => [d.position[0], d.position[1], z(d.position[2], d.position[1])],
       // The flight's own cells a little larger, so they show through the faint ones around them.
@@ -652,11 +562,6 @@ function hoverPosition(minute: number): [number, number, number] | undefined {
   return wp && [wp.lon, wp.lat, wp.altitudeFt]
 }
 
-/** A step of the route and the category of the block it flies through (-1: none, smooth air). */
-interface RouteSegment extends RouteStep {
-  block: number
-}
-
 /** The drawn blocks by place, for coloring the route; rebuilt as blocks stream in. */
 const blockIndex = computed(() => {
   void storeVersion.value
@@ -670,7 +575,7 @@ const blockIndex = computed(() => {
 const routeSegments = computed<RouteSegment[]>(() => {
   const points = props.route?.points ?? []
   if (points.length < 2) return []
-  if (corridorShown.value) return corridorSegments()
+  if (corridorShown.value) return corridorSegments(whatIfPoints.value, cellCategory)
   const index = blockIndex.value
   return routeSteps(points, 3).map((s) => ({
     ...s,
@@ -857,23 +762,14 @@ function tooltip(info: PickingInfo) {
   const { index } = visible.value
   const i = index[info.index]
   if (i === undefined) return null
-  const [lo, hi] = props.band
+  const [lo, hi] = shownBand(props.band)
   const bottomLevel = Math.max(store.levelFt[i]!, lo)
   const topLevel = Math.min(store.topLevelFt[i]!, hi)
-  const stacked = topLevel !== bottomLevel
   const category = categoryLabels[columnCategories[store.category[i]!]!]
-  if (!stacked)
-    return {
-      html: `<b>${flightLevel(bottomLevel)}</b> · ${category} (EDR ${store.edr[i]!.toFixed(2)})`,
-      style: tooltipStyle
-    }
-  const range = `${flightLevel(bottomLevel)}–${flightLevel(topLevel)}`
-  const hovered = levelUnderPointer(info, i, bottomLevel, topLevel)
+  const hovered =
+    topLevel !== bottomLevel ? levelUnderPointer(info, i, bottomLevel, topLevel) : undefined
   return {
-    html: hovered
-      ? `<b>${flightLevel(hovered.levelFt)}</b> · ${category} (EDR ${hovered.edr.toFixed(2)})<br/>` +
-        `<span style="opacity:.7">${category} ${range}, worst EDR ${store.edr[i]!.toFixed(2)}</span>`
-      : `<b>${range}</b> · ${category} (worst EDR ${store.edr[i]!.toFixed(2)})`,
+    html: columnTooltipHtml(bottomLevel, topLevel, category, store.edr[i]!, hovered),
     style: tooltipStyle
   }
 }

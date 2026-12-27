@@ -21,6 +21,9 @@ final class Throttle(duty: Double, sliceMillis: Long = 40) {
   private val sliceNanos = sliceMillis * 1000000L
   private var sliceStart = System.nanoTime()
 
+  /** Starts the current slice over: time spent waiting (on a download, a lock) isn't work to be paid back. */
+  def restart(): Unit = sliceStart = System.nanoTime()
+
   def tick(): Unit =
     if (duty < 1) {
       val busy = System.nanoTime() - sliceStart

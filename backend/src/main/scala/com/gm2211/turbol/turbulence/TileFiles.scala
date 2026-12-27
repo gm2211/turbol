@@ -19,10 +19,9 @@ import scala.util.Try
  * each tile request through the JVM cost ~7 ms of CPU: an opening map's ~30 tiles used the CPU quota for 2 s, and the
  * app's own scripts, sent by nginx in the same container, stalled behind them. Laid out as
  * `<frame id>/<level>/<z>/<x>/<y>.png`, as in the tile URLs, with `latest` linking to the current nowcast's frame.
- * Off (every call a no-op) unless TURBOL_TILE_DIR names the directory.
+ * Off (every call a no-op) without a directory: [[TileFiles]] the object takes TURBOL_TILE_DIR.
  */
-object TileFiles extends BackendLogging {
-  private val dir: Option[Path] = sys.env.get("TURBOL_TILE_DIR").filter(_.nonEmpty).map(Paths.get(_))
+class TileFiles(dir: Option[Path]) extends BackendLogging {
   private val latest = new AtomicReference[String]("")
   /** Frames kept on disk besides `latest`: the map's forecast slider asks for recent ones by id. */
   private val framesKept = 24
@@ -43,9 +42,13 @@ object TileFiles extends BackendLogging {
       }.failed.foreach(e => log.warn("Couldn't save a tile for nginx", e))
     }
 
-  /** Points `latest` at the current nowcast's frame (atomically) and drops the oldest frames' tiles. */
-  def pointLatest(frameId: String): Unit =
-    dir.filter(_ => validId(frameId) && latest.getAndSet(frameId) != frameId).foreach { root =>
+  /**
+   * Points `latest` at the current nowcast's frame (atomically) and drops the oldest frames' tiles. `current` says
+   * whether `frameId` still is the current nowcast's: a tile request that was rendering while the next nowcast arrived
+   * must not move `latest` back. Asked under the same lock as the move, so no newer link can come between.
+   */
+  def pointLatest(frameId: String, current: => Boolean): Unit = synchronized {
+    dir.filter(_ => validId(frameId) && current && latest.getAndSet(frameId) != frameId).foreach { root =>
       Try {
         Files.createDirectories(root.resolve(frameId))
         val link = root.resolve(s".latest-${System.nanoTime()}")
@@ -65,6 +68,7 @@ object TileFiles extends BackendLogging {
           .foreach(delete)
       }.failed.foreach(e => log.warn("Couldn't point nginx's latest tiles at the new nowcast", e))
     }
+  }
 
   private def validId(frameId: String): Boolean = frameId.nonEmpty &&
     frameId.forall(c => c.isLetterOrDigit || "_.-".contains(c)) && frameId != "latest"
@@ -72,3 +76,6 @@ object TileFiles extends BackendLogging {
   private def delete(p: Path): Unit =
     Files.walk(p).iterator().asScala.toList.reverse.foreach(f => Try(Files.delete(f)))
 }
+
+/** The container's tile directory (see entrypoint.sh). */
+object TileFiles extends TileFiles(sys.env.get("TURBOL_TILE_DIR").filter(_.nonEmpty).map(Paths.get(_)))

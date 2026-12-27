@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+# CI runs only on manual dispatch (deployment/ci-disabled), so this hook is where linters, native
+# tests and the Specify gate run before code leaves the machine.
+set -euo pipefail
+exec "$(git rev-parse --show-toplevel)/scripts/test-reports.sh" --gate develop

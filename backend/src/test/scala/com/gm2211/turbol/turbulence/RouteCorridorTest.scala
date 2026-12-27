@@ -35,20 +35,23 @@ class RouteCorridorTest extends BaseTest {
     EdrLayer.decode(corridor.edr((k * nl + corridor.levelsFt.indexOf(level)) * no +
       corridor.offsetsKm.indexOf(offset.toDouble)))
 
-  test("holds every level and offset at every point") {
+  test("view-3d/flight-corridor: holds every level and offset at every point") {
     corridor.edr.length shouldBe 3 * 13 * 9
     corridor.levelsFt.head shouldBe -6000
     corridor.offsetsKm.last shouldBe 60.0
+    // 6,000 ft above and below in 1,000 ft levels, 60 km either side in 15 km steps.
+    corridor.levelsFt shouldBe Range.inclusive(-6000, 6000, 1000)
+    corridor.offsetsKm shouldBe Range.inclusive(-60, 60, 15).map(_.toDouble)
   }
 
-  test("the centre of each cross-section is the route's own sample") {
+  test("view-3d/flight-corridor: the centre of each cross-section is the route's own sample") {
     points.indices.foreach { k =>
       val p = points(k)
       edr(k, 0, 0) shouldBe store.sample(p.lat, p.lon, p.altitudeFt, p.time).edr +- 0.005
     }
   }
 
-  test("levels above and below follow the forecast at those altitudes") {
+  test("view-3d/flight-corridor: levels above and below follow the forecast at those altitudes") {
     edr(1, 0, 0) shouldBe 0.15 +- 0.005
     edr(1, 2000, 0) shouldBe 0.19 +- 0.005
     edr(1, -6000, 0) shouldBe 0.05 +- 0.005

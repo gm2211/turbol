@@ -1,0 +1,15 @@
+id: scala-http-through-helper
+language: scala
+severity: error
+message: >-
+  Outbound HTTP goes through turbulence/Http.scala (turbulence-data: NOAA NOMADS needs HTTP/1.1, the JVM
+  proxy and retries with backoff). Build no other java.net.http client or request.
+rule:
+  any:
+    - pattern: HttpClient.newBuilder()
+    - pattern: HttpClient.newHttpClient()
+    - pattern: HttpRequest.newBuilder($$$)
+files:
+  - backend/src/main/**/*.scala
+ignores:
+  - backend/src/main/scala/com/gm2211/turbol/turbulence/Http.scala

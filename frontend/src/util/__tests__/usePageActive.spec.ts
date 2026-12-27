@@ -50,7 +50,7 @@ function fakeEnv() {
 const minute = 60_000
 
 describe('createPageActivity', () => {
-  it('is active while visible, and inactive while the tab is hidden', () => {
+  it('live-map/pause-when-hidden-or-idle: is active while visible, and inactive while the tab is hidden', () => {
     const f = fakeEnv()
     const { active } = createPageActivity(f.env, 10 * minute)
     expect(active.value).toBe(true)
@@ -60,7 +60,7 @@ describe('createPageActivity', () => {
     expect(active.value).toBe(true)
   })
 
-  it('goes idle after 10 minutes without input, and wakes on the next input', () => {
+  it('live-map/pause-when-hidden-or-idle: goes idle after 10 minutes without input, and wakes on the next input', () => {
     const f = fakeEnv()
     const { active } = createPageActivity(f.env, 10 * minute)
     f.advance(9 * minute)
@@ -75,7 +75,7 @@ describe('createPageActivity', () => {
     expect(active.value).toBe(false)
   })
 
-  it('input keeps pushing idleness back', () => {
+  it('live-map/pause-when-hidden-or-idle: input keeps pushing idleness back', () => {
     const f = fakeEnv()
     const { active } = createPageActivity(f.env, 10 * minute)
     for (let i = 0; i < 5; i++) {
@@ -87,7 +87,7 @@ describe('createPageActivity', () => {
     expect(active.value).toBe(false)
   })
 
-  it('returning to a tab that sat hidden for a long time is active, not idle', () => {
+  it('live-map/pause-when-hidden-or-idle: returning to a tab that sat hidden for a long time is active, not idle', () => {
     const f = fakeEnv()
     const { active } = createPageActivity(f.env, 10 * minute)
     f.hide(true)

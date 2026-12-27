@@ -34,10 +34,15 @@ jobs:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
+      - name: Lint (shellcheck, ruff, eslint, ast-grep, scalafix, scalafmt)
+        run: |
+          pipx install ruff==0.17.2
+          npm install --global @ast-grep/cli@0.51.4
+          (cd frontend && npm ci)
+          bash scripts/lint.sh
       - name: Compile FE
         run: |
           cd frontend
-          npm ci
           npm run lint
           npm run build
           npm test

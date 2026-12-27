@@ -16,7 +16,7 @@ const volume = {
 describe('VolumeProfiles', () => {
   const profiles = new VolumeProfiles(volume)
 
-  it("gives a stacked point's levels bottom up with their own EDR", () => {
+  it("view-3d/level-under-pointer: gives a stacked point's levels bottom up with their own EDR", () => {
     expect(profiles.at(39, -100, 18)).toEqual({
       levelsFt: [33000, 34000, 35000],
       edr: [0.12, 0.15, 0.13]
@@ -28,7 +28,7 @@ describe('VolumeProfiles', () => {
     expect(profiles.at(50, -30, 18)).toBeUndefined()
   })
 
-  it('picks the level nearest the pointer, inside the shown band', () => {
+  it('view-3d/level-under-pointer: picks the level nearest the pointer, inside the shown band', () => {
     const p = profiles.at(39, -100, 18)!
     expect(levelNear(p, 34400, 0, 45000)).toEqual({ levelFt: 34000, edr: 0.15 })
     expect(levelNear(p, 34800, 0, 45000)).toEqual({ levelFt: 35000, edr: 0.13 })
