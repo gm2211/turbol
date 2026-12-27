@@ -19,5 +19,13 @@
   "reviewRecords": "openspec/reviews",
   "linters": {
     "required": true
+  },
+  "gate": {
+    "pushRecords": true
+  },
+  "waivers": {
+    "approvers": [
+      "gm2211"
+    ]
   }
 }

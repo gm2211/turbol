@@ -6,6 +6,9 @@
   before pushing run `scripts/test-reports.sh --gate develop` (linters, native tests and reports, then
   the gate). `git config core.hooksPath .githooks` makes it the pre-push hook.
 - In a git worktree, sbt-git can't read the repository: run sbt from a normal clone.
+- Gate runs push a record to `refs/notes/specify-gate` (`gate.pushRecords`). Once per clone, run
+  `git config --add remote.origin.fetch '+refs/notes/specify-gate*:refs/notes/remotes/origin/specify-gate*'`
+  so fetches bring the notes in; `./formal/specify gate-stats` reads them.
 
 <!-- specify:begin:formal-workflow -->
 ## Formal properties (Specify)

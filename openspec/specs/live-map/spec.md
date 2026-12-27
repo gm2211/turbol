@@ -192,7 +192,8 @@ Legacy id: `flights-stream-in`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/components/turbulence/planeIcon.ts
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a single job counter cancels the previous frame loop; budget and ordering covered by tests)
+- Formal: quint formal/models/flightsStream.qnt finishedShowsLatest main=flightsStream
+- Formal: quint formal/models/flightsStream.qnt finishedShowsLatest main=flightsStreamNoCancel expect=fails
 - Verify: test live-map/flights-stream-in:
 
 ### Requirement: Add flight by number
@@ -378,7 +379,8 @@ Legacy id: `edr-on-hover`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Test-source: frontend/src/views/__tests__/EdrHover.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala
-- Formal: none (stale replies are dropped by comparing one cell key; the out-of-order case is a test)
+- Formal: quint formal/models/edrHover.qnt neverShowsOtherCell main=edrHover
+- Formal: quint formal/models/edrHover.qnt neverShowsOtherCell main=edrHoverLateReplyWins expect=fails
 - Verify: test live-map/edr-on-hover:
 
 ### Requirement: Inspect cursor
@@ -417,7 +419,9 @@ loads only the first time 3D is opened, so the 2D map stays light.
 Legacy id: `toggle-2d-3d`
 
 - Implementation: frontend/src/views/LiveMapView.vue
-- Formal: none (a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle)
+- Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
+- Formal: none (a two-state mode switch; covered by page tests, and the separate 3D chunk by view-3d/loads-on-demand)
+- Verify: test live-map/toggle-2d-3d:
 
 ### Requirement: Altitude rail
 

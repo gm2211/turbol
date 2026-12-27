@@ -66,4 +66,6 @@ Legacy id: `touch-3d`
 
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/components/turbulence/Map3D.vue
-- Formal: none (two-finger gestures are handled by the browser and deck.gl; left unverified)
+- Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
+- Formal: none (gesture recognition with no state beyond the mode; the open-3D gesture is covered by page tests, tilt and twist in 3D are deck.gl's)
+- Verify: test mobile/touch-3d:

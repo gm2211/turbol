@@ -161,13 +161,35 @@
       "waived": "static presentation and nearest-neighbour drawing; covered by tests"
     },
     "live-map/Edr on hover": {
-      "waived": "stale replies are dropped by comparing one cell key; the out-of-order case is a test"
+      "links": [
+        {
+          "link": "quint formal/models/edrHover.qnt neverShowsOtherCell invariant tlc main=edrHover",
+          "expect": "holds",
+          "definition": "file:36776247a9dd6022"
+        },
+        {
+          "link": "quint formal/models/edrHover.qnt neverShowsOtherCell invariant tlc main=edrHoverLateReplyWins",
+          "expect": "fails",
+          "definition": "file:36776247a9dd6022"
+        }
+      ]
     },
     "live-map/Fast first paint": {
       "waived": "a wall-clock first-paint goal in a real browser against a deployed server; not expressible as a model or unit test"
     },
     "live-map/Flights stream in": {
-      "waived": "a single job counter cancels the previous frame loop; budget and ordering covered by tests"
+      "links": [
+        {
+          "link": "quint formal/models/flightsStream.qnt finishedShowsLatest invariant tlc main=flightsStream",
+          "expect": "holds",
+          "definition": "file:214a0a5279a3299c"
+        },
+        {
+          "link": "quint formal/models/flightsStream.qnt finishedShowsLatest invariant tlc main=flightsStreamNoCancel",
+          "expect": "fails",
+          "definition": "file:214a0a5279a3299c"
+        }
+      ]
     },
     "live-map/Flights toggle": {
       "waived": "a plain component state default; covered by tests"
@@ -251,7 +273,7 @@
       "waived": "a frame-time (fps) goal on real devices; not expressible as a model or unit test"
     },
     "live-map/Toggle 2d 3d": {
-      "waived": "a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle"
+      "waived": "a two-state mode switch; covered by page tests, and the separate 3D chunk by view-3d/loads-on-demand"
     },
     "live-map/Turbulence overlay by level": {
       "waived": "layer URL and tile rendering are stateless; layer swapping is modelled under smooth-forecast-scrub"
@@ -275,7 +297,7 @@
       "waived": "pure CSS layout on notched hardware; needs a real device or browser"
     },
     "mobile/Touch 3d": {
-      "waived": "two-finger gestures are handled by the browser and deck.gl; left unverified"
+      "waived": "gesture recognition with no state beyond the mode; the open-3D gesture is covered by page tests, tilt and twist in 3D are deck.gl's"
     },
     "offline-flight/Download covers reroutes and climbs": {
       "waived": "geometric coverage of a grid, checked directly on the real slabs"
@@ -1083,7 +1105,9 @@
         "Test-source frontend/src/views/__tests__/EdrHover.spec.ts"
       ],
       "bounds": [],
-      "models": []
+      "models": [
+        "formal/models/edrHover.qnt 36776247a9dd60228cd9acb05badbff06164aee9840bc14df9ed80977430afac"
+      ]
     },
     "live-map/Fast first paint": {
       "intent": "deb6e3bbc0c0b367",
@@ -1110,7 +1134,9 @@
         "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
       ],
       "bounds": [],
-      "models": []
+      "models": [
+        "formal/models/flightsStream.qnt 214a0a5279a3299cc4b0e705c0e140b4f0a0098dfd765366990b3a5d602f616f"
+      ]
     },
     "live-map/Flights toggle": {
       "intent": "053ca34446e70ab6",
@@ -1310,9 +1336,15 @@
     },
     "live-map/Toggle 2d 3d": {
       "intent": "92fc02a287f4862c",
-      "tests": [],
+      "tests": [
+        "live-map/toggle-2d-3d:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
       "bindings": [
-        "Implementation frontend/src/views/LiveMapView.vue"
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
       ],
       "bounds": [],
       "models": []
@@ -1427,10 +1459,16 @@
     },
     "mobile/Touch 3d": {
       "intent": "73f496b8a4136b29",
-      "tests": [],
+      "tests": [
+        "mobile/touch-3d:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
       "bindings": [
         "Implementation frontend/src/components/turbulence/Map3D.vue",
-        "Implementation frontend/src/views/LiveMapView.vue"
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
       ],
       "bounds": [],
       "models": []
