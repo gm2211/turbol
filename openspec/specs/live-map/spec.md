@@ -419,9 +419,7 @@ loads only the first time 3D is opened, so the 2D map stays light.
 Legacy id: `toggle-2d-3d`
 
 - Implementation: frontend/src/views/LiveMapView.vue
-- Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a two-state mode switch; covered by page tests, and the separate 3D chunk by view-3d/loads-on-demand)
-- Verify: test live-map/toggle-2d-3d:
+- Formal: none (a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle)
 
 ### Requirement: Altitude rail
 

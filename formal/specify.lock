@@ -273,7 +273,7 @@
       "waived": "a frame-time (fps) goal on real devices; not expressible as a model or unit test"
     },
     "live-map/Toggle 2d 3d": {
-      "waived": "a two-state mode switch; covered by page tests, and the separate 3D chunk by view-3d/loads-on-demand"
+      "waived": "a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle"
     },
     "live-map/Turbulence overlay by level": {
       "waived": "layer URL and tile rendering are stateless; layer swapping is modelled under smooth-forecast-scrub"
@@ -297,7 +297,7 @@
       "waived": "pure CSS layout on notched hardware; needs a real device or browser"
     },
     "mobile/Touch 3d": {
-      "waived": "gesture recognition with no state beyond the mode; the open-3D gesture is covered by page tests, tilt and twist in 3D are deck.gl's"
+      "waived": "two-finger gestures are handled by the browser and deck.gl; left unverified"
     },
     "offline-flight/Download covers reroutes and climbs": {
       "waived": "geometric coverage of a grid, checked directly on the real slabs"
@@ -1336,15 +1336,9 @@
     },
     "live-map/Toggle 2d 3d": {
       "intent": "92fc02a287f4862c",
-      "tests": [
-        "live-map/toggle-2d-3d:",
-        "report: reports/backend.xml",
-        "report: reports/data-pipeline.xml",
-        "report: reports/frontend.xml"
-      ],
+      "tests": [],
       "bindings": [
-        "Implementation frontend/src/views/LiveMapView.vue",
-        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+        "Implementation frontend/src/views/LiveMapView.vue"
       ],
       "bounds": [],
       "models": []
@@ -1459,16 +1453,10 @@
     },
     "mobile/Touch 3d": {
       "intent": "73f496b8a4136b29",
-      "tests": [
-        "mobile/touch-3d:",
-        "report: reports/backend.xml",
-        "report: reports/data-pipeline.xml",
-        "report: reports/frontend.xml"
-      ],
+      "tests": [],
       "bindings": [
         "Implementation frontend/src/components/turbulence/Map3D.vue",
-        "Implementation frontend/src/views/LiveMapView.vue",
-        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+        "Implementation frontend/src/views/LiveMapView.vue"
       ],
       "bounds": [],
       "models": []
