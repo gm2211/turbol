@@ -81,7 +81,9 @@ class FlightPackTest extends BaseTest {
     unzipped shouldBe bytes
   }
 
-  test("the slabs cover every point of the flight for takeoffs up to 90 minutes early or late") {
+  test(
+    "offline-flight/download-covers-reroutes-and-climbs: the slabs cover every point of the flight for takeoffs up to 90 minutes early or late"
+  ) {
     val grid = PackGrid(jfkLat, jfkLon, laxLat, laxLon)
     val nowcast = emptyFrame(FrameKind.Nowcast, issued.plusSeconds(105 * 60), issued.plusSeconds(105 * 60))
     val data = TurbulenceData(Some(nowcast), hourly)
@@ -116,7 +118,9 @@ class FlightPackTest extends BaseTest {
     forecastSlabs.last.rowEnd shouldBe grid.rows
   }
 
-  test("global frames cover the flight wherever and whenever GTG doesn't, 3 h beyond the first and last") {
+  test(
+    "offline-flight/download-covers-reroutes-and-climbs: global frames cover the flight wherever and whenever GTG doesn't, 3 h beyond the first and last"
+  ) {
     val grid = PackGrid(jfkLat, jfkLon, laxLat, laxLon)
     val global = Range.inclusive(0, 8).map(k =>
       emptyFrame(FrameKind.Global, issued.plus(3L * k, ChronoUnit.HOURS), issued.minus(6, ChronoUnit.HOURS))
@@ -145,7 +149,9 @@ class FlightPackTest extends BaseTest {
     slabs.map(_.frame.validTime) shouldBe Range.inclusive(0, 3).map(k => issued.plus(3L * k, ChronoUnit.HOURS))
   }
 
-  test("a GTG cell straddling GTG's edge takes the edge value, so every location inside GTG finds GTG data") {
+  test(
+    "offline-flight/download-covers-reroutes-and-climbs: a GTG cell straddling GTG's edge takes the edge value, so every location inside GTG finds GTG data"
+  ) {
     // Key West to Havana leaves GTG's grid about 160 km south of Key West.
     val grid = PackGrid(24.5561, -81.7596, 22.9892, -82.4091)
     val gtgPattern = Array.tabulate[Byte](LambertGrid.nx * LambertGrid.ny)(k => (1 + k % 50).toByte)
@@ -185,6 +191,54 @@ class FlightPackTest extends BaseTest {
       if (LambertGrid.nearestIndex(lat, lon) >= 0) grid.cellOf(lat, lon).foreach { case (row, col) =>
         withClue(s"$lat,$lon") { gtg(row * grid.cols + col) should not be EdrLayer.missing }
       }
+    }
+  }
+
+  test(
+    "offline-flight/download-covers-reroutes-and-climbs: a rerouted flight finds data at every altitude it climbs through"
+  ) {
+    val grid = PackGrid(jfkLat, jfkLon, laxLat, laxLon)
+    val departure = issued.plus(2, ChronoUnit.HOURS)
+    val everywhere = FlightPack.levelsFt.map(_ -> 0.2).toMap
+    val data = TurbulenceData(
+      None,
+      hourly.map(f => TurbulenceTestData.uniformFrame(FrameKind.Forecast, f.validTime, everywhere)),
+      Range.inclusive(0, 4).toVector
+        .map(k => TurbulenceTestData.uniformFrame(FrameKind.Global, issued.plus(3L * k, ChronoUnit.HOURS), everywhere))
+    )
+    FlightPack.levelsFt.head shouldBe 3000
+    FlightPack.levelsFt.last shouldBe 41000
+    val slabs = FlightPack.slabs(grid, data, departure)
+    val encoded = slabs.map(s => s -> FlightPack.decode(FlightPack.encode(grid, s), s.rowEnd - s.rowStart, grid.cols))
+    val minutesAt = RouteAnalyzer.plannedMinutesAt(grid.totalKm)
+    // A detour that leaves the great circle by up to 230 km and comes back.
+    for {
+      km <- Range.inclusive(0, grid.totalKm.toInt, 100)
+      cross = 230 * math.sin(math.Pi * km / grid.totalKm)
+    } {
+      val (lat, lon) = grid.pointAt(km.toDouble, cross)
+      val (row, col) = grid.cellOf(lat, lon).getOrElse(fail(s"$km km, $cross km off the route: outside the pack"))
+      val time = departure.plusSeconds((minutesAt(km.toDouble) * 60).toLong)
+      // The forecast hour and global frame nearest the time the plane gets there.
+      val used = Seq(data.forecast, data.global)
+        .map(_.minBy(f => math.abs(f.validTime.getEpochSecond - time.getEpochSecond)))
+      used.foreach { frame =>
+        val (slab, bytes) = encoded
+          .find { case (s, _) => (s.frame eq frame) && row >= s.rowStart && row < s.rowEnd }
+          .getOrElse(fail(s"no slab of ${frame.id} holds row $row"))
+        // Where GTG doesn't reach, its slab is empty and the global layer answers.
+        val (cellLat, cellLon) = grid.cellCenter(row, col)
+        if (frame.kind == FrameKind.Global || LambertGrid.nearestIndex(cellLat, cellLon) >= 0)
+          FlightPack.levelsFt.indices.foreach { level =>
+            bytes((level * (slab.rowEnd - slab.rowStart) + row - slab.rowStart) * grid.cols + col) should not be
+              EdrLayer.missing
+          }
+      }
+    }
+    // And ±240 km either side of the route is in the pack.
+    for (cross <- Seq(-240.0, 240.0)) {
+      val (lat, lon) = grid.pointAt(grid.totalKm / 2, cross)
+      grid.cellOf(lat, lon).isDefined shouldBe true
     }
   }
 

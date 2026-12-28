@@ -100,7 +100,7 @@ function server(state: {
 }
 
 describe('keeping a flight pack current', () => {
-  it('downloads every slab once, then only what a newer pack adds, switching when it is complete', async () => {
+  it('offline-flight/updates-in-short-windows: downloads every slab once, then only what a newer pack adds, switching when it is complete', async () => {
     const store = memoryStore()
     const first = manifest([frame('nowcast', 0), frame('forecast', 1), frame('forecast', 2)])
     const state = { current: first, failing: new Set<string>() }
@@ -148,7 +148,7 @@ describe('keeping a flight pack current', () => {
     expect((await store.slabUrls()).sort()).toEqual(second.frames.map((f) => f.url).sort())
   })
 
-  it('treats a captive portal or a wrong-sized slab as no connection, and keeps nothing from it', async () => {
+  it('offline-flight/updates-in-short-windows: treats a captive portal or a wrong-sized slab as no connection, and keeps nothing from it', async () => {
     const store = memoryStore()
     await store.putFlight(flight())
     const m = manifest([frame('forecast', 1)])
@@ -168,7 +168,7 @@ describe('keeping a flight pack current', () => {
     expect(await store.slabUrls()).toEqual([])
   })
 
-  it('keeps a takeoff tap or GPS fix saved while a slow download runs', async () => {
+  it('offline-flight/position-keeps-updating-offline: keeps a takeoff tap or GPS fix saved while a slow download runs', async () => {
     const store = memoryStore()
     const saved = flight()
     await store.putFlight(saved)
@@ -218,7 +218,7 @@ describe('keeping a flight pack current', () => {
     expect(await store.flights()).toEqual([again])
   })
 
-  it('waits for a server still loading after a restart, keeping the pack it has', async () => {
+  it('offline-flight/usable-from-gate-until-airborne: waits for a server still loading after a restart, keeping the pack it has', async () => {
     const store = memoryStore()
     await store.putFlight(flight())
     const state = { current: manifest([frame('forecast', 1)]), loading: true }
@@ -254,7 +254,7 @@ describe('keeping a flight pack current', () => {
     ).rejects.toThrow(/reload Turbol/)
   })
 
-  it('downloads the nowcast first, then GTG, then the global layer, past hours last', () => {
+  it('offline-flight/updates-in-short-windows: downloads the nowcast first, then GTG, then the global layer, past hours last', () => {
     const now = departure + 3600_000
     const order = downloadOrder(
       [

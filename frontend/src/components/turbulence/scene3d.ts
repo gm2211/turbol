@@ -6,6 +6,13 @@ import { baseMapUrl } from '@/components/turbulence/baseMap'
 export const ftToM = 0.3048
 export const blue: [number, number, number] = [16, 50, 79] // --my-blue
 
+/**
+ * Height in deck.gl metres for an altitude at a latitude. Web Mercator draws heights 1/cos(lat) taller, as it does
+ * widths (twice as tall at 60°N as at the equator), so this undoes that: one altitude stands equally high everywhere.
+ */
+export const heightM = (ft: number, lat: number, exaggeration: number) =>
+  ft * ftToM * exaggeration * Math.cos((lat * Math.PI) / 180)
+
 export { hexRgb } from '@/components/turbulence/color'
 
 /** The light-grey basemap as deck.gl bitmap tiles. */

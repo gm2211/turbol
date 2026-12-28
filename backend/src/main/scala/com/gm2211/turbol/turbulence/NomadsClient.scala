@@ -59,16 +59,21 @@ object NomadsClient {
     }.nextOption()
   }
 
+  /** The NOMADS GRIB filter request for those fields of one GFS forecast hour. */
+  def gfsFilterUrl(cycle: GfsCycle, forecastHour: Int, levelsHpa: Seq[Int]): String = {
+    val query = Seq("dir" -> cycle.dir, "file" -> cycle.fileName(forecastHour)) ++
+      Seq("UGRD", "VGRD", "HGT").map(v => s"var_$v" -> "on") ++
+      levelsHpa.map(p => s"lev_${p}_mb" -> "on")
+    "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?" +
+      query.map { case (k, v) => s"$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }.mkString("&")
+  }
+
   /**
    * Fetch UGRD, VGRD and HGT on `levelsHpa` for one GFS forecast hour through the NOMADS GRIB filter, which cuts the
    * ~500 MB file down to the 39 global fields (~27 MB) in one request.
    */
   def fetchGfsHour(cycle: GfsCycle, forecastHour: Int, levelsHpa: Seq[Int], destination: Path): Path = {
-    val query = Seq("dir" -> cycle.dir, "file" -> cycle.fileName(forecastHour)) ++
-      Seq("UGRD", "VGRD", "HGT").map(v => s"var_$v" -> "on") ++
-      levelsHpa.map(p => s"lev_${p}_mb" -> "on")
-    val url = s"https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?" +
-      query.map { case (k, v) => s"$k=${java.net.URLEncoder.encode(v, "UTF-8")}" }.mkString("&")
+    val url = gfsFilterUrl(cycle, forecastHour, levelsHpa)
     Http.download(url, destination): Unit
     // The filter answers 200 with an HTML error page when the file isn't there.
     val magic = Using.resource(java.nio.file.Files.newInputStream(destination))(_.readNBytes(4))

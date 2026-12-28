@@ -9,8 +9,9 @@ package com.gm2211.turbol.storage.stores
 import com.gm2211.turbol.objects.internal.model.airports.ICAOCode
 import com.gm2211.turbol.objects.internal.storage.airports.AirportRow
 import com.gm2211.turbol.objects.internal.storage.capabilities.{CanReadDB, CanWriteToDB}
-import com.gm2211.turbol.util.{SqlCol, SqlLit, SqlTable}
+import com.gm2211.turbol.util.{SqlCol, SqlTable}
 import doobie.*
+import doobie.implicits.*
 
 trait AirportsStore extends DBStore {
   def putAirport(airport: AirportRow)(using CanReadDB.type, CanWriteToDB.type): ConnectionIO[Unit]
@@ -65,40 +66,33 @@ final class AirportsStoreImpl extends AirportsStore {
     } else {
       s"${query.toLowerCase()}"
     }
-    def rankStatement(boost: Int = 1) =
-      SqlLit(s"case when ${airportTypeCol.value} = 'large_airport' then ${boost} else ${2 * boost} end as rank")
+    // Built with doobie's own `fr`, which binds every value as text: `doob` turns a string that reads as a number
+    // (a query of "12", or "NaN", Nadi's code) into one, which the database can't match against text.
+    val Seq(icao, iata, airportName, airportType, country, localCode, keywords, airports) = Seq(
+      icaoCodeCol.value,
+      iataCodeCol.value,
+      airportNameCol.value,
+      airportTypeCol.value,
+      isoCountryCol.value,
+      localCodeCol.value,
+      keywordsCol.value,
+      airportsTable.value
+    ).map(Fragment.const(_))
+    val codeMatches = fr"(" ++ icao ++ fr"ilike $likeQuery or" ++ iata ++ fr"ilike $likeQuery)"
+    // Code matches before the rest, large airports first within each. One row per airport: a union of the two kinds of
+    // match listed an airport twice when both applied, using up the limit.
+    val rank = fr"(case when" ++ codeMatches ++ fr"then 10 else 100 end) * (case when" ++ airportType ++
+      fr"= 'large_airport' then 1 else 2 end)"
 
-    doob"""
-      (
-        select *, ${rankStatement()}
-        from $airportsTable
-        where $icaoCodeCol = $likeQuery
-          or $iataCodeCol = $likeQuery
-      )
-      union
-      (
-        select *, ${rankStatement(10)}
-        from $airportsTable 
-        where $icaoCodeCol ilike $likeQuery
-          or $iataCodeCol ilike $likeQuery
-      )
-      union
-      (
-        select *, ${rankStatement(100)}
-        from $airportsTable
-        where $airportNameCol ilike $likeQuery
-        or $airportTypeCol ilike $likeQuery
-        or $isoCountryCol ilike $likeQuery
-        or $localCodeCol ilike $likeQuery
-        or $icaoCodeCol in (
-          select $icaoCodeCol
-          from $airportsTable, unnest($keywordsCol) as keyword
-          where keyword ilike $keywordQuery
-        )
-      )
-      order by rank
-      limit $limit
-    """.queryWithLogger[AirportRow].to[List]
+    (fr"select *," ++ rank ++ fr"as rank from" ++ airports ++
+      fr"where" ++ codeMatches ++
+      fr"or" ++ airportName ++ fr"ilike $likeQuery" ++
+      fr"or" ++ airportType ++ fr"ilike $likeQuery" ++
+      fr"or" ++ country ++ fr"ilike $likeQuery" ++
+      fr"or" ++ localCode ++ fr"ilike $likeQuery" ++
+      fr"or" ++ icao ++ fr"in (select" ++ icao ++ fr"from" ++ airports ++ fr", unnest(" ++ keywords ++
+      fr") as keyword where keyword ilike $keywordQuery)" ++
+      fr"order by rank limit $limit").queryWithLogger[AirportRow].to[List]
   }
 
   override def createTableIfNotExists(): ConnectionIO[Any] = {

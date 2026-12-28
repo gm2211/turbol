@@ -317,7 +317,7 @@ final class FlightsEndpoint(
         average.map(a =>
           a.points -> PathInfo(
             "average",
-            s"Average of ${a.legs} past flights' tracks (last two days, all within ${km(a.spreadKm)} km of it)"
+            s"Average of ${a.legs} past flights' tracks (last $lookback, all within ${km(a.spreadKm)} km of it)"
           )
         )
       case "flown" =>

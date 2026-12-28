@@ -1,0 +1,15 @@
+id: python-severity-model-offline
+language: python
+severity: error
+message: >-
+  severity_model.py trains and scores offline on stored samples (categories/pirep-severity-research-model):
+  network, subprocess and Modal access belong to modal_collect.py / modal_train.py / calibrate.py.
+rule:
+  any:
+    - pattern: import $M
+    - pattern: from $M import $$$
+  has:
+    stopBy: end
+    regex: ^(requests|urllib|http|socket|subprocess|modal)(\.|$)
+files:
+  - data-pipeline/severity_model.py

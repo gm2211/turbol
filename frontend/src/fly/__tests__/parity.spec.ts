@@ -85,7 +85,7 @@ describe('pack geometry', () => {
 })
 
 describe('pack sampler', () => {
-  it('reads back the EDR the backend sampled: nowcast, forecast and the global layer, blended the same way', () => {
+  it('offline-flight/usable-from-gate-until-airborne: reads back the EDR the backend sampled: nowcast, forecast and the global layer, blended the same way', () => {
     const sources = new Set<string>()
     for (const s of fixture.sampler) {
       const manifest = s.manifest as unknown as PackManifest
@@ -200,7 +200,7 @@ describe('route analyzer', () => {
     ])
   }
 
-  it('analyzes whole flights, gate to gate, exactly as the backend, in and out of GTG', () => {
+  it('offline-flight/usable-from-gate-until-airborne: analyzes whole flights, gate to gate, exactly as the backend, in and out of GTG', () => {
     for (const { input, expected } of a.flights) {
       const source = packSource(packFor(input.origin, input.destination, input.global))
       const analysis = analyzeFlight(
@@ -225,7 +225,7 @@ describe('route analyzer', () => {
     }
   })
 
-  it('analyzes the rest of a flight in the air, and says what the next hour holds', () => {
+  it('offline-flight/usable-from-gate-until-airborne: analyzes the rest of a flight in the air, and says what the next hour holds', () => {
     for (const { input, expected, edrNow, upcoming: next } of a.remaining) {
       const data = packFor(input.origin, input.destination, input.global)
       const ahead = analyzeRemaining(

@@ -68,7 +68,9 @@ class EdrModelTest extends BaseTest with EitherValues {
     raiseLow.tag should not be identityModel.tag
   }
 
-  test("each kind of invalid model is rejected with a message naming the problem") {
+  test(
+    "edr-model-preview/edr-model-preview-fails-fast: each kind of invalid model is rejected with a message naming the problem"
+  ) {
     def rejected(f: Json => Json, mentions: String): Unit =
       withClue(mentions)(edited(f).left.value should include(mentions)): Unit
 
@@ -101,7 +103,7 @@ class EdrModelTest extends BaseTest with EitherValues {
     rejected(withTables(Seq(ramp, ramp.updated(5, Double.NaN))), "tables.nowcast[1]")
   }
 
-  test("a model table with a missing forecast table is rejected") {
+  test("edr-model-preview/edr-model-preview-fails-fast: a model table with a missing forecast table is rejected") {
     val json = parse(resource("identity")).value
     val noForecast = json.mapObject(_.add(
       "tables",
@@ -110,7 +112,9 @@ class EdrModelTest extends BaseTest with EitherValues {
     EdrModel.parseBytes(noForecast.noSpaces.getBytes("UTF-8")).left.value should include("tables.forecast")
   }
 
-  test("TURBOL_EDR_MODEL: unset or empty is off, a good file loads, anything else fails loudly") {
+  test(
+    "edr-model-preview/edr-model-preview-fails-fast: TURBOL_EDR_MODEL: unset or empty is off, a good file loads, anything else fails loudly"
+  ) {
     EdrModel.fromEnv(Map.empty) shouldBe None
     EdrModel.fromEnv(Map(EdrModel.envVar -> "")) shouldBe None
     EdrModel.fromEnv(Map(EdrModel.envVar -> "  ")) shouldBe None
@@ -138,7 +142,9 @@ class EdrModelTest extends BaseTest with EitherValues {
 
   // --- byte tables ----------------------------------------------------------------------------------------------
 
-  test("the byte table interpolates between altitude rows, clamps outside them, and keeps missing missing") {
+  test(
+    "edr-model-preview/edr-model-preview-redraws-everything: the byte table interpolates between altitude rows, clamps outside them, and keeps missing missing"
+  ) {
     // raise-low nowcast: +0.1 at 5000 ft (20 codes), none at 40000 ft.
     raiseLow.byteTable(FrameKind.Nowcast, 5000)(100) shouldBe 120.toByte
     raiseLow.byteTable(FrameKind.Nowcast, 40000)(100) shouldBe 100.toByte
@@ -168,7 +174,9 @@ class EdrModelTest extends BaseTest with EitherValues {
 
   // --- frames ---------------------------------------------------------------------------------------------------
 
-  test("a model changes the id of nowcast and forecast frames only, and Global frames are untouched") {
+  test(
+    "edr-model-preview/edr-model-preview-caches-never-mix: a model changes the id of nowcast and forecast frames only, and Global frames are untouched"
+  ) {
     val nowcast = uniform(FrameKind.Nowcast, Map(5000 -> 0.5))
     val forecast = uniform(FrameKind.Forecast, Map(5000 -> 0.5))
     val global = TurbulenceTestData.uniformFrame(FrameKind.Global, valid, Map(5000 -> 0.5))
@@ -185,7 +193,9 @@ class EdrModelTest extends BaseTest with EitherValues {
     raiseLow(global).levels(5000).remap shouldBe null
   }
 
-  test("with no model a frame is exactly what it was: plain id, no remap") {
+  test(
+    "edr-model-preview/edr-model-preview-off-by-default: with no model a frame is exactly what it was: plain id, no remap"
+  ) {
     val frame = uniform(FrameKind.Nowcast, Map(5000 -> 0.5))
     frame.id shouldBe s"n${valid.getEpochSecond}"
     frame.modelTag shouldBe ""
@@ -194,7 +204,9 @@ class EdrModelTest extends BaseTest with EitherValues {
     frame.edrAt(39, -98, 5000) shouldBe 0.5 +- 1e-9
   }
 
-  test("a remapped layer reads through the table; the buffer underneath stays raw") {
+  test(
+    "edr-model-preview/edr-model-preview-redraws-everything: a remapped layer reads through the table; the buffer underneath stays raw"
+  ) {
     val frame = uniform(FrameKind.Nowcast, Map(5000 -> 0.5, 40000 -> 0.5))
     val remapped = raiseLow(frame)
     remapped.edrAt(39, -98, 5000) shouldBe 0.6 +- 1e-9
@@ -204,7 +216,7 @@ class EdrModelTest extends BaseTest with EitherValues {
     frame.edrAt(39, -98, 5000) shouldBe 0.5 +- 1e-9
   }
 
-  test("missing stays missing through the layer") {
+  test("edr-model-preview/edr-model-preview-redraws-everything: missing stays missing through the layer") {
     val bytes = Array.fill[Byte](LambertGrid.nx * LambertGrid.ny)(EdrLayer.missing)
     val frame = EdrFrame(FrameKind.Nowcast, valid, valid, SortedMap(5000 -> EdrLayer(5000, ByteBuffer.wrap(bytes))))
     raiseLow(frame).levels(5000).byteAt(0) shouldBe EdrLayer.missing
@@ -239,7 +251,9 @@ class EdrModelTest extends BaseTest with EitherValues {
     }
   }
 
-  test("a synthetic table changes tiles, volume, pack and point lookups as expected") {
+  test(
+    "edr-model-preview/edr-model-preview-redraws-everything: a synthetic table changes tiles, volume, pack and point lookups as expected"
+  ) {
     val raw = uniform(FrameKind.Nowcast, Map(6000 -> 0.05, 40000 -> 0.05))
     val remapped = raiseLow(raw)
     // tiles: the 6000 ft layer is redrawn through the table (code 10 to 29: the +0.1 of 5000 ft, eased by 1000/40000 of the way to 40000 ft), the 40000 ft one, where the table is the identity, is not
@@ -277,7 +291,7 @@ class EdrModelTest extends BaseTest with EitherValues {
     store.sample(39, -98, 40000, valid).edr shouldBe 0.05 +- 1e-9
   }
 
-  test("nowcast and forecast use their own tables") {
+  test("edr-model-preview/edr-model-preview-redraws-everything: nowcast and forecast use their own tables") {
     val nowcast = raiseLow(uniform(FrameKind.Nowcast, Map(6000 -> 0.5)))
     val forecast = raiseLow(uniform(FrameKind.Forecast, Map(6000 -> 0.5)))
     nowcast.edrAt(39, -98, 6000) shouldBe 0.595 +- 1e-9

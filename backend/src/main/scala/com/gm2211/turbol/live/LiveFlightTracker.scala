@@ -54,18 +54,13 @@ final class LiveFlightTracker(store: TurbulenceStore, traffic: LiveTrafficServic
 
   /** adsb.lol's report for `hex`, one fetch at a time per airframe; a report that comes in late is kept for later. */
   private def fetch(hex: String): Future[Option[LiveAircraft]] =
-    fetching.computeIfAbsent(
-      hex,
-      _ => {
-        val f = Future {
-          val a = Try(LiveTrafficClient.byHex(hex)).toOption.flatten
-          a.foreach(r => reports.put(hex, (Instant.now(), r)))
-          a
-        }(using fetchPool)
-        f.onComplete(_ => fetching.remove(hex))(using ExecutionContext.parasitic)
-        f
-      }
-    )
+    shared(fetching, hex) {
+      Future {
+        val a = Try(LiveTrafficClient.byHex(hex)).toOption.flatten
+        a.foreach(r => reports.put(hex, (Instant.now(), r)))
+        a
+      }(using fetchPool)
+    }
 
   /** The latest of adsb.lol's last report and the map's cached traffic, dead-reckoned to now, if seen in 2 min. */
   private def recent(hex: String, now: Instant): Option[LiveAircraft] = {
@@ -156,6 +151,17 @@ object LiveFlightTracker {
    */
   private val deadReckonFor = Duration.ofSeconds(290) // LiveTrafficService.extrapolate stops at 300 s
 
+  /** The run of `start` under way for `key`, else a new one, which leaves `running` when it completes. */
+  private[live] def shared[T](running: ConcurrentHashMap[String, Future[T]], key: String)(
+    start: => Future[T]
+  ): Future[T] = {
+    val f = running.computeIfAbsent(key, _ => start)
+    // Chained once it's in the map: from inside computeIfAbsent, a run already done would try to remove itself while
+    // being added, which the map refuses, and it would stay there as the answer from then on.
+    f.onComplete(_ => running.remove(key, f))(using ExecutionContext.parasitic)
+    f
+  }
+
   /** The headline for the next hour: what it's like now, and when the next bumps start and how long they last. */
   def upcoming(ahead: RouteAnalysis, edrNow: Option[Double], aircraft: AircraftResponse): Upcoming = {
     val nowCategory = Thresholds.classify(edrNow.getOrElse(Double.NaN), aircraft)
@@ -177,16 +183,24 @@ object LiveFlightTracker {
         .maxBy(_.rank)
     }
     val label = (c: TurbulenceCategory) => c.toString.toLowerCase
-    val headline = (nowCategory, firstBump, worstInBump) match {
-      case (TurbulenceCategory.NoData, None, _) if worst == TurbulenceCategory.NoData =>
-        "No turbulence data here right now."
-      case (now, _, _) if now.rank >= TurbulenceCategory.Light.rank =>
-        s"${now.toString} turbulence right now."
-      case (_, Some(b), Some(c)) =>
-        val inMin = max(1, rint(b.minutesFromStart).toInt)
-        val forMin = lasting.map(m => s" for about ${max(1, rint(m).toInt)} min").getOrElse("")
-        s"Smooth now. ${label(c).capitalize} bumps expected in about $inMin min$forMin."
-      case _ => "Smooth now, and smooth for the next hour."
+    val coming = for {
+      b <- firstBump
+      c <- worstInBump
+    } yield {
+      val inMin = max(1, rint(b.minutesFromStart).toInt)
+      val forMin = lasting.map(m => s" for about ${max(1, rint(m).toInt)} min").getOrElse("")
+      s"${label(c).capitalize} bumps expected in about $inMin min$forMin."
+    }
+    // Air without data is never called smooth.
+    val headline = nowCategory match {
+      case TurbulenceCategory.NoData => ("No turbulence data here right now." +: coming.toSeq).mkString(" ")
+      case now if now.rank >= TurbulenceCategory.Light.rank => s"${now.toString} turbulence right now."
+      case _ =>
+        coming.fold(
+          if (window.exists(_.category == TurbulenceCategory.NoData))
+            "Smooth now. No turbulence data for part of the next hour."
+          else "Smooth now, and smooth for the next hour."
+        )(bumps => s"Smooth now. $bumps")
     }
     Upcoming(headline, nowCategory, worstInBump, firstBump.map(_.minutesFromStart), lasting, worst)
   }

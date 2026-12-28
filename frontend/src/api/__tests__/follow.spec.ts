@@ -15,7 +15,7 @@ function update(points: RoutePoint[] | undefined): LiveFlightUpdate {
 }
 
 describe('keepAheadPoints', () => {
-  it('passes the first update through and fills later ones that came without points', () => {
+  it('follow-flight/follow-updates-every-ten-seconds: passes the first update through and fills later ones that came without points', () => {
     const keep = keepAheadPoints()
     const first = keep(update([point(0), point(1)]))
     expect(first.ahead!.points).toHaveLength(2)
@@ -24,21 +24,21 @@ describe('keepAheadPoints', () => {
     expect(second.ahead!.durationMinutes).toBe(90)
   })
 
-  it('takes new points when the server sends them', () => {
+  it('follow-flight/follow-updates-every-ten-seconds: takes new points when the server sends them', () => {
     const keep = keepAheadPoints()
     keep(update([point(0)]))
     expect(keep(update([point(0), point(1), point(2)])).ahead!.points).toHaveLength(3)
     expect(keep(update([])).ahead!.points).toHaveLength(3)
   })
 
-  it('leaves updates with no analysis alone, and keeps the points for when it returns', () => {
+  it('follow-flight/follow-updates-every-ten-seconds: leaves updates with no analysis alone, and keeps the points for when it returns', () => {
     const keep = keepAheadPoints()
     keep(update([point(0)]))
     expect(keep(update(undefined)).ahead).toBeUndefined()
     expect(keep(update([])).ahead!.points).toHaveLength(1)
   })
 
-  it('gives a new stream no points of the old one', () => {
+  it('follow-flight/follow-updates-every-ten-seconds: gives a new stream no points of the old one', () => {
     keepAheadPoints()(update([point(0)]))
     expect(keepAheadPoints()(update([])).ahead!.points).toEqual([])
   })

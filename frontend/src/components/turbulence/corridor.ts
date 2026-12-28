@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { type Thresholds, type TurbulenceCategory, classify } from '@/api/turbulence'
 import type { RoutePoint } from '@/api/flights'
+import type { RouteStep } from '@/components/turbulence/routeBlocks'
 import { bearing, destination } from '@/fly/geo'
 
 /**
@@ -178,4 +179,94 @@ export function bestWhatIf(
       if (!best || score < best.score) best = { whatIf: { shiftFt, offsetKm }, minutes, score }
     }
   return best!
+}
+
+/** A step of the route and the category of the block it flies through (-1: none, smooth air). */
+export interface RouteSegment extends RouteStep {
+  block: number
+}
+
+/** Category index of the corridor cell at point `k`, level index `l`, offset index `o` (-1 without data). */
+export type CellCategory = (k: number, l: number, o: number) => number
+
+/**
+ * The what-if flight as half-steps: each point's cell reaches halfway to its neighbours, so the first half of a
+ * step takes the color of the cell it starts in and the second half the one it ends in.
+ */
+export function corridorSegments(path: WhatIfPoint[], category: CellCategory): RouteSegment[] {
+  const out: RouteSegment[] = []
+  for (let k = 0; k + 1 < path.length; k++) {
+    const [p, q] = [path[k]!, path[k + 1]!]
+    const a: [number, number, number] = [p.lon, p.lat, p.altitudeFt]
+    const b: [number, number, number] = [q.lon, q.lat, q.altitudeFt]
+    const mid: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]
+    out.push({ from: a, to: mid, point: k, block: category(k, p.level, p.offset) })
+    out.push({ from: mid, to: b, point: k + 1, block: category(k + 1, q.level, q.offset) })
+  }
+  return out
+}
+
+export interface CorridorCell {
+  /** Longitude, latitude and altitude in feet. */
+  position: [number, number, number]
+  /** Half-sizes in metres: along the track and across it. */
+  along: number
+  across: number
+  /** Yaw in degrees, counter-clockwise from east, as deck.gl turns meshes. */
+  yaw: number
+  category: number
+  /** The (what-if) flight flies through it. */
+  onPath: boolean
+  k: number
+  level: number
+  offset: number
+}
+
+/**
+ * Every Light-or-worse corridor cell as a box: as long as the stretch between the midpoints to its neighbours, one
+ * offset step wide and one level tall, turned to the track. Smooth air isn't drawn, as in the frame's blocks.
+ */
+export function corridorCells(
+  c: Corridor,
+  points: RoutePoint[],
+  path: WhatIfPoint[],
+  category: CellCategory
+): CorridorCell[] {
+  const acrossM = (c.offsetsKm[1]! - c.offsetsKm[0]!) * 500 * 0.92
+  // Where each offset column is at each point.
+  const where = whatIfPath(c, points, noChange).map((wp, k) =>
+    c.offsetsKm.map((km) =>
+      km === 0
+        ? [points[k]!.lat, points[k]!.lon]
+        : destination(points[k]!.lat, points[k]!.lon, wp.trackDeg + 90, km)
+    )
+  )
+  const cells: CorridorCell[] = []
+  for (let k = 0; k < points.length; k++) {
+    const prev = points[Math.max(k - 1, 0)]!
+    const next = points[Math.min(k + 1, points.length - 1)]!
+    const alongM = ((next.distanceKm - prev.distanceKm) / 2) * 500 * 0.96
+    const track = path[k]!.trackDeg
+    for (let l = 0; l < c.levelsFt.length; l++) {
+      const ft = points[k]!.altitudeFt + c.levelsFt[l]!
+      if (ft < 0) continue
+      for (let o = 0; o < c.offsetsKm.length; o++) {
+        const cat = category(k, l, o)
+        if (cat < 1) continue
+        const [lat, lon] = where[k]![o]!
+        cells.push({
+          position: [lon!, lat!, ft],
+          along: alongM,
+          across: acrossM,
+          yaw: 90 - track,
+          category: cat,
+          onPath: path[k]!.level === l && path[k]!.offset === o,
+          k,
+          level: l,
+          offset: o
+        })
+      }
+    }
+  }
+  return cells
 }

@@ -1,0 +1,9 @@
+id: scala-http-through-helper
+valid:
+  - |
+    object NomadsClient { def index(url: String) = Http.getString(url) }
+invalid:
+  - |
+    object Sneaky { val c = HttpClient.newHttpClient() }
+  - |
+    object Sneaky { val r = HttpRequest.newBuilder(URI.create("https://example.org")).build() }

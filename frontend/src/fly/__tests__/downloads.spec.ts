@@ -97,7 +97,7 @@ const toLax = `${lax.lat.toFixed(4)},${lax.lon.toFixed(4)}`
 const toBos = `${bos.lat.toFixed(4)},${bos.lon.toFixed(4)}`
 
 describe('flights downloaded for offline use', () => {
-  it('keeps every one current from any page, the one in the air first and more often', async () => {
+  it('offline-flight/updates-in-short-windows: keeps every one current from any page, the one in the air first and more often', async () => {
     const store = memoryStore()
     const later = flight('B6 1', bos, t0 + 3 * 60 * minute)
     const flying = flight('B6 23', lax, t0 - 2 * 60 * minute)
@@ -123,7 +123,7 @@ describe('flights downloaded for offline use', () => {
     expect(s.destinations()).toEqual([toLax, toBos])
   })
 
-  it('backs off while there is no connection, and checks again when asked', async () => {
+  it('offline-flight/updates-in-short-windows: backs off while there is no connection, and checks again when asked', async () => {
     const store = memoryStore()
     let now = t0
     const state = { down: true }
@@ -172,7 +172,7 @@ describe('flights downloaded for offline use', () => {
     expect(await store.slabUrls()).toEqual(d.flights.value[0].manifest!.frames.map((f) => f.url))
   })
 
-  it('waits on the clock it has: every 3 minutes in the air, 10 on the ground, sooner after a failure', () => {
+  it('offline-flight/updates-in-short-windows: waits on the clock it has: every 3 minutes in the air, 10 on the ground, sooner after a failure', () => {
     expect(refreshDelay('air', { failures: 0 })).toBe(3 * minute)
     expect(refreshDelay('gate', { failures: 0 })).toBe(10 * minute)
     expect(refreshDelay('gate', { failures: 1 })).toBe(30_000)
@@ -182,7 +182,7 @@ describe('flights downloaded for offline use', () => {
     expect(refreshDelay('landed', { failures: 0 })).toBeUndefined()
   })
 
-  it('lists the flight in the air first, then the next to leave, and holds app updates until after landing', () => {
+  it('offline-flight/updates-in-short-windows: lists the flight in the air first, then the next to leave, and holds app updates until after landing', () => {
     const landed = flight('landed', bos, t0 - 5 * 60 * minute)
     const later = flight('later', lax, t0 + 8 * 60 * minute)
     const soon = flight('soon', bos, t0 + 60 * minute)
@@ -225,7 +225,7 @@ describe('flights downloaded for offline use', () => {
     )
   })
 
-  it('downloads a flight followed on the live map from where the plane is', () => {
+  it('offline-flight/usable-from-gate-until-airborne: downloads a flight followed on the live map from where the plane is', () => {
     const [lat, lon] = intermediate(jfk.lat, jfk.lon, lax.lat, lax.lon, 1 / 3)
     const seen: LiveFlightUpdate = {
       time: new Date(t0).toISOString(),

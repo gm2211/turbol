@@ -11,6 +11,7 @@ import com.gm2211.turbol.live.LiveFlightTracker
 import com.gm2211.turbol.util.{BackendSerialization, BaseTest}
 import io.circe.{Json, Printer}
 import io.circe.generic.auto.*
+import io.circe.parser.parse as parseJson
 
 import java.nio.ByteBuffer
 import java.nio.file.{Files, Path, Paths}
@@ -23,13 +24,15 @@ import scala.collection.mutable
 /**
  * The phone works out a flight's turbulence from its Flight Pack with a TypeScript port of the sampler and route
  * analyzer (frontend/src/fly). This test writes what the backend computes for fixed inputs to a fixture the frontend
- * tests compare the port against, and fails when the committed fixture no longer matches the backend. After a
+ * tests compare the port against, and fails when the committed fixture no longer matches the backend (see [[difference]]). After a
  * deliberate change, regenerate it: `UPDATE_FIXTURES=1 ./sbtw "backend/testOnly *FlightPackParityTest"`.
  */
 class FlightPackParityTest extends BaseTest with BackendSerialization {
   import FlightPackParityTest.*
 
-  test("the frontend's parity fixture matches what the backend computes") {
+  test(
+    "offline-flight/usable-from-gate-until-airborne: the frontend's parity fixture matches what the backend computes"
+  ) {
     // Arrays on one line: the fixture stays a few thousand lines long and diffs stay readable.
     val json = fixture().printWith(Printer.spaces2.copy(lbracketRight = "", rbracketLeft = "", arrayCommaRight = " ")) +
       "\n"
@@ -40,7 +43,51 @@ class FlightPackParityTest extends BaseTest with BackendSerialization {
     }
     withClue(s"$file is out of date: regenerate it (see FlightPackParityTest)") {
       Files.exists(file) shouldBe true
-      Files.readString(file) shouldBe json
+      val committed = parseJson(Files.readString(file)).fold(e => fail(e.getMessage), identity)
+      difference(committed, parseJson(json).fold(e => fail(e.getMessage), identity)) shouldBe None
+    }
+  }
+
+  test("the fixture comparison tolerates float noise and nothing else") {
+    def j(s: String) = parseJson(s).fold(e => fail(e.getMessage), identity)
+    val base = j("""{"a":[36.40472078534899,3,"x",null],"t":1768485900000}""")
+    difference(base, j("""{"a":[36.404720785349,3,"x",null],"t":1768485900000}""")) shouldBe None
+    Seq(
+      """{"a":[36.4048,3,"x",null],"t":1768485900000}""",
+      """{"a":[36.40472078534899,4,"x",null],"t":1768485900000}""",
+      """{"a":[36.40472078534899,3,"x",null],"t":1768485900001}""",
+      """{"a":[36.40472078534899,3,"y",null],"t":1768485900000}""",
+      """{"a":[36.40472078534899,3,"x",0],"t":1768485900000}""",
+      """{"a":[36.40472078534899,3,"x"],"t":1768485900000}""",
+      """{"a":[36.40472078534899,3,"x",null],"u":1768485900000}""",
+      """{"a":[36.40472078534899,3,"x",null]}"""
+    ).foreach(changed => withClue(changed)(difference(base, j(changed)) should not be None))
+  }
+
+  /**
+   * Where two JSON documents differ, if anywhere. JVMs and CPUs disagree in a float's last digits (their `Math`
+   * functions may), so non-integers match within a relative 1e-9; keys, lengths, integers and the rest must be equal.
+   */
+  private def difference(expected: Json, actual: Json, at: String = "$"): Option[String] = {
+    def differs: Option[String] = Some(s"$at: $expected is now $actual")
+    (expected.asObject, actual.asObject, expected.asArray, actual.asArray) match {
+      case (Some(e), Some(a), _, _) =>
+        if (e.keys.toSet != a.keys.toSet) Some(s"$at: keys ${e.keys.toSeq} are now ${a.keys.toSeq}")
+        else e.keys.iterator.flatMap(k => difference(e(k).get, a(k).get, s"$at.$k")).nextOption()
+      case (_, _, Some(e), Some(a)) =>
+        if (e.size != a.size) Some(s"$at: ${e.size} elements are now ${a.size}")
+        else e.indices.iterator.flatMap(k => difference(e(k), a(k), s"$at[$k]")).nextOption()
+      case _ =>
+        (expected.asNumber, actual.asNumber) match {
+          case (Some(e), Some(a)) =>
+            (e.toLong, a.toLong) match {
+              case (Some(x), Some(y)) => if (x == y) None else differs
+              case _ =>
+                val (x, y) = (e.toDouble, a.toDouble)
+                if (math.abs(x - y) <= 1e-9 * math.max(1.0, math.max(math.abs(x), math.abs(y)))) None else differs
+            }
+          case _ => if (expected == actual) None else differs
+        }
     }
   }
 
@@ -390,7 +437,7 @@ object FlightPackParityTest {
     Iterator
       .iterate(Paths.get("").toAbsolutePath)(_.getParent)
       .takeWhile(_ != null)
-      .find(p => Files.isDirectory(p.resolve("turbol.spec")))
+      .find(p => Files.isDirectory(p.resolve("openspec")))
       .getOrElse(sys.error("can't find the repository root"))
 
   private def flightInput(

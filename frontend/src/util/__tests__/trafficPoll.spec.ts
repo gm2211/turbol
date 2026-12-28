@@ -8,11 +8,11 @@ import {
 } from '../trafficPoll'
 
 describe('createTrafficPoller', () => {
-  it('polls a complete view at the normal rate', () => {
+  it('live-map/wide-views-fill-in: polls a complete view at the normal rate', () => {
     expect(createTrafficPoller().next(true, 0)).toBe(normalPollMs)
   })
 
-  it('polls an incomplete view no faster than every 10 s, then backs off to 30 s', () => {
+  it('live-map/wide-views-fill-in: polls an incomplete view no faster than every 10 s, then backs off to 30 s', () => {
     const p = createTrafficPoller()
     let t = 0
     const delays: number[] = []
@@ -25,7 +25,7 @@ describe('createTrafficPoller', () => {
     expect(Math.min(...delays)).toBeGreaterThanOrEqual(10_000)
   })
 
-  it('gives up on fast mode after a minute and goes back to the normal rate', () => {
+  it('live-map/wide-views-fill-in: gives up on fast mode after a minute and goes back to the normal rate', () => {
     const p = createTrafficPoller()
     let t = 0
     const delays: number[] = []
@@ -42,7 +42,7 @@ describe('createTrafficPoller', () => {
     expect(p.next(false, t + 1000)).toBe(normalPollMs)
   })
 
-  it('starts over when the view completes or is reset', () => {
+  it('live-map/wide-views-fill-in: starts over when the view completes or is reset', () => {
     const p = createTrafficPoller()
     p.next(false, 0)
     p.next(false, 10_000)

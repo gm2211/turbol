@@ -27,4 +27,4 @@ Both use Render's free plans. The free web service sleeps after 15 idle minutes 
 
 ## Spec
 
-Product intent lives in [turbol.spec](turbol.spec), a [Specify](https://github.com/gm2211/specify) behavioral spec with stable `area/behavior` IDs. Agents follow [AGENTS.md](AGENTS.md). Browse it with `specify view`; before a PR, run `specify spec check --spec turbol.spec --base origin/develop`. CI runs the same check: a PR must change the spec or carry a `Spec review: <reason>` line in its description.
+Product intent lives in [openspec/specs](openspec/specs), [OpenSpec](https://github.com/Fission-AI/OpenSpec) requirements with `Implementation:`, `Verify:` and `Formal:` links checked by [Specify](https://github.com/gm2211/specify). Agents follow [AGENTS.md](AGENTS.md). Before pushing, run `scripts/test-reports.sh --gate develop` (linters, native tests, then `./formal/specify gate --base origin/develop --no-cache`); `git config core.hooksPath .githooks` runs it as a pre-push hook. CI runs only on manual dispatch.

@@ -13,7 +13,7 @@ const volume = (voxels: number[]): BinaryVolume => ({
 })
 
 describe('build', () => {
-  it('stacks adjacent levels of one category at a point into one column, nearest first', () => {
+  it('view-3d/volume-voxels: stacks adjacent levels of one category at a point into one column, nearest first', () => {
     // As decodeVolume returns them: by point, bottom up. EDR bytes are EDR * 200 (26 = 0.13 Light, 40 = 0.2 Moderate).
     const { cols, byDistance } = build(
       volume([3000, -8000, 0, 40, 4000, -9000, 0, 26, 4000, -9000, 1, 26, 4000, -9000, 2, 40]),

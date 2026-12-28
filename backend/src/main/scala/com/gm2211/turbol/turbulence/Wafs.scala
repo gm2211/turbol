@@ -70,16 +70,22 @@ object Wafs {
   /**
    * WAFS EDR at every level for `valid`, on the GFS 0.25 degree grid ([[EdrLayer.encode]]d, missing where the images
    * don't reach), from the newest cycle up to `latestCycle` that has every level; None when no cycle has them all.
+   * Each image is decoded holding `decoding`, but downloaded without it.
    */
   def fetch(
     valid: Instant,
     latestCycle: Instant,
-    throttle: Throttle = Throttle.off
+    throttle: Throttle = Throttle.off,
+    decoding: AnyRef = new Object
   ): Option[(Instant, Vector[Array[Byte]])] =
     cyclesFor(valid, latestCycle).iterator.flatMap { case (cycle, lead) =>
-      scala.util.Try(table.levelsHpa.map(hPa =>
-        decodePng(Http.getBytes(url(cycle, lead, hPa), attempts = 2), throttle)
-      )).toOption
+      scala.util.Try(table.levelsHpa.map { hPa =>
+        val png = Http.getBytes(url(cycle, lead, hPa), attempts = 2)
+        decoding.synchronized {
+          throttle.restart()
+          decodePng(png, throttle)
+        }
+      }).toOption
         .map(cycle -> _)
     }.nextOption()
 

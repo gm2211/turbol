@@ -1,0 +1,2243 @@
+{
+  "version": 2,
+  "requirements": {
+    "airports/Search airports": {
+      "waived": "a single read-only database query"
+    },
+    "categories/Aircraft class from adsb": {
+      "waived": "a pure classification of two strings"
+    },
+    "categories/Class specific thresholds": {
+      "waived": "a constant factor per class"
+    },
+    "categories/Consistent category colours": {
+      "waived": "a static colour table"
+    },
+    "categories/Daily pirep calibration samples": {
+      "waived": "a cron schedule and a de-duplicating file merge run by one job"
+    },
+    "categories/Medium thresholds calibrated": {
+      "waived": "constant thresholds, checked at their boundaries"
+    },
+    "categories/Pirep severity research model": {
+      "waived": "statistical model training and evaluation"
+    },
+    "categories/Wing loading response": {
+      "waived": "a physics formula and table lookup, with no state"
+    },
+    "deployment/Ci disabled": {
+      "waived": "static workflow configuration"
+    },
+    "deployment/Egress budget": {
+      "waived": "static response headers per URL"
+    },
+    "deployment/Every view load time": {
+      "waived": "a wall-clock performance goal"
+    },
+    "deployment/Keep awake on render": {
+      "waived": "a single timer loop"
+    },
+    "deployment/Map tiles off jvm": {
+      "links": [
+        {
+          "link": "quint formal/models/latestTiles.qnt latestNeverMovesBack invariant tlc main=latestTiles",
+          "expect": "holds",
+          "definition": "file:9f4e903dbae86493"
+        },
+        {
+          "link": "quint formal/models/latestTiles.qnt latestNeverMovesBack invariant tlc main=latestTilesUnchecked",
+          "expect": "fails",
+          "definition": "file:9f4e903dbae86493"
+        }
+      ]
+    },
+    "deployment/Render free plan": {
+      "waived": "deployment configuration and a memory limit"
+    },
+    "deployment/Run locally": {
+      "waived": "a linear start script"
+    },
+    "deployment/Static files off jvm": {
+      "waived": "static proxy configuration"
+    },
+    "edr-model-preview/Edr model preview caches never mix": {
+      "links": [
+        {
+          "link": "quint formal/models/edrCacheKeys.qnt neverMixed invariant tlc main=edrCacheKeys",
+          "expect": "holds",
+          "definition": "file:51703534b8043c9d"
+        },
+        {
+          "link": "quint formal/models/edrCacheKeys.qnt neverMixed invariant tlc main=edrCacheKeysUntagged",
+          "expect": "fails",
+          "definition": "file:51703534b8043c9d"
+        }
+      ]
+    },
+    "edr-model-preview/Edr model preview fails fast": {
+      "waived": "one-time input validation at start-up"
+    },
+    "edr-model-preview/Edr model preview local run": {
+      "waived": "a launch script passing an environment variable through"
+    },
+    "edr-model-preview/Edr model preview off by default": {
+      "waived": "a start-up configuration flag"
+    },
+    "edr-model-preview/Edr model preview redraws everything": {
+      "waived": "a per-value table remap applied where frames are loaded; arithmetic and data flow, covered by tests"
+    },
+    "edr-model-preview/Edr model preview status": {
+      "waived": "a read-only status field"
+    },
+    "follow-flight/Follow first update from cache": {
+      "links": [
+        {
+          "link": "quint formal/models/sharedFetch.qnt laterUpdatesAskAgain invariant tlc main=sharedFetch",
+          "expect": "holds",
+          "definition": "file:f25d4eaf2aff6cb5"
+        },
+        {
+          "link": "quint formal/models/sharedFetch.qnt laterUpdatesAskAgain invariant tlc main=sharedFetchBroken",
+          "expect": "fails",
+          "definition": "file:f25d4eaf2aff6cb5"
+        }
+      ]
+    },
+    "follow-flight/Follow map ribbon": {
+      "waived": "drawing one update on the map; covered by page tests"
+    },
+    "follow-flight/Follow on live map": {
+      "waived": "UI wiring between controls and the URL; covered by page and router tests"
+    },
+    "follow-flight/Follow strip": {
+      "waived": "the strip displays one update; covered by component tests"
+    },
+    "follow-flight/Follow updates delivered promptly": {
+      "waived": "wall-clock waits, HTTP headers and a rate limit; covered by timed tests"
+    },
+    "follow-flight/Follow updates every ten seconds": {
+      "links": [
+        {
+          "link": "quint formal/models/followStream.qnt pathMatchesAnalysis invariant tlc main=followStream",
+          "expect": "holds",
+          "definition": "file:e13d7504a74c58a3"
+        },
+        {
+          "link": "quint formal/models/followStream.qnt pathMatchesAnalysis invariant tlc main=followStreamBroken",
+          "expect": "fails",
+          "definition": "file:e13d7504a74c58a3"
+        },
+        {
+          "link": "quint formal/models/followStream.qnt resentRegularly invariant tlc main=followStream",
+          "expect": "holds",
+          "definition": "file:e13d7504a74c58a3"
+        },
+        {
+          "link": "quint formal/models/followStream.qnt resentRegularly invariant tlc main=followStreamNoRefresh",
+          "expect": "fails",
+          "definition": "file:e13d7504a74c58a3"
+        }
+      ]
+    },
+    "follow-flight/Next hour headline": {
+      "waived": "a case analysis over the next hour of points; covered by unit tests"
+    },
+    "follow-flight/No data outside coverage": {
+      "waived": "a case analysis on missing data; covered by unit tests"
+    },
+    "follow-flight/Route only if heading there": {
+      "waived": "a geometric predicate; covered by unit tests"
+    },
+    "live-map/Add flight by number": {
+      "waived": "request and response handling with no concurrency rules in the requirement; covered by tests"
+    },
+    "live-map/Add flight by route": {
+      "waived": "parsing and filtering of live results; covered by tests"
+    },
+    "live-map/Altitude rail": {
+      "waived": "two plain bound values; covered by tests"
+    },
+    "live-map/Coarse layer visible": {
+      "waived": "static presentation and nearest-neighbour drawing; covered by tests"
+    },
+    "live-map/Edr on hover": {
+      "links": [
+        {
+          "link": "quint formal/models/edrHover.qnt neverShowsOtherCell invariant tlc main=edrHover",
+          "expect": "holds",
+          "definition": "file:36776247a9dd6022"
+        },
+        {
+          "link": "quint formal/models/edrHover.qnt neverShowsOtherCell invariant tlc main=edrHoverLateReplyWins",
+          "expect": "fails",
+          "definition": "file:36776247a9dd6022"
+        }
+      ]
+    },
+    "live-map/Fast first paint": {
+      "waived": "a wall-clock first-paint goal in a real browser against a deployed server; not expressible as a model or unit test"
+    },
+    "live-map/Flights stream in": {
+      "links": [
+        {
+          "link": "quint formal/models/flightsStream.qnt finishedShowsLatest invariant tlc main=flightsStream",
+          "expect": "holds",
+          "definition": "file:214a0a5279a3299c"
+        },
+        {
+          "link": "quint formal/models/flightsStream.qnt finishedShowsLatest invariant tlc main=flightsStreamNoCancel",
+          "expect": "fails",
+          "definition": "file:214a0a5279a3299c"
+        }
+      ]
+    },
+    "live-map/Flights toggle": {
+      "waived": "a plain component state default; covered by tests"
+    },
+    "live-map/Flights toggle fits panel": {
+      "waived": "pure visual layout (CSS); needs a real browser"
+    },
+    "live-map/Inspect cursor": {
+      "waived": "a static cursor choice; covered by tests"
+    },
+    "live-map/Live aircraft with turbulence": {
+      "waived": "a pure per-aircraft lookup; covered by unit tests"
+    },
+    "live-map/Load time goal": {
+      "waived": "wall-clock load-time goals on real hardware and network; not expressible as a model or unit test"
+    },
+    "live-map/Neutral planes with turbulence ring": {
+      "waived": "pure drawing from a category; covered by tests"
+    },
+    "live-map/Pause when hidden or idle": {
+      "links": [
+        {
+          "link": "quint formal/models/livePolling.qnt chainsAliveWhileActive invariant tlc main=livePolling",
+          "expect": "holds",
+          "definition": "file:c8a2bbd73ecfb810"
+        },
+        {
+          "link": "quint formal/models/livePolling.qnt chainsAliveWhileActive invariant tlc main=livePollingNoResume",
+          "expect": "fails",
+          "definition": "file:c8a2bbd73ecfb810"
+        },
+        {
+          "link": "quint formal/models/livePolling.qnt noPollWhileInactive invariant tlc main=livePolling",
+          "expect": "holds",
+          "definition": "file:c8a2bbd73ecfb810"
+        },
+        {
+          "link": "quint formal/models/livePolling.qnt noPollWhileInactive invariant tlc main=livePollingUnguarded",
+          "expect": "fails",
+          "definition": "file:c8a2bbd73ecfb810"
+        }
+      ]
+    },
+    "live-map/Qe rotate": {
+      "waived": "a per-frame loop over the held keys; covered by tests with a driven clock"
+    },
+    "live-map/Random flights sample": {
+      "waived": "random sampling on a timer; covered by tests with fake time"
+    },
+    "live-map/Root opens map": {
+      "waived": "redirect is a single static route entry"
+    },
+    "live-map/Shift drag into 3d": {
+      "waived": "a single pointer gesture; covered by tests"
+    },
+    "live-map/Smooth forecast scrub": {
+      "links": [
+        {
+          "link": "quint formal/models/tileSwap.qnt neverFlashesEmpty invariant tlc main=tileSwap",
+          "expect": "holds",
+          "definition": "file:b49e3d80e7ca1858"
+        },
+        {
+          "link": "quint formal/models/tileSwap.qnt neverFlashesEmpty invariant tlc main=tileSwapNoWait",
+          "expect": "fails",
+          "definition": "file:b49e3d80e7ca1858"
+        },
+        {
+          "link": "quint formal/models/tileSwap.qnt pickedHourShownOrComing invariant tlc main=tileSwap",
+          "expect": "holds",
+          "definition": "file:b49e3d80e7ca1858"
+        },
+        {
+          "link": "quint formal/models/tileSwap.qnt pickedHourShownOrComing invariant tlc main=tileSwapLateLoadWins",
+          "expect": "fails",
+          "definition": "file:b49e3d80e7ca1858"
+        }
+      ]
+    },
+    "live-map/Smooth map motion": {
+      "waived": "a frame-time (fps) goal on real devices; not expressible as a model or unit test"
+    },
+    "live-map/Toggle 2d 3d": {
+      "waived": "a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle"
+    },
+    "live-map/Turbulence overlay by level": {
+      "waived": "layer URL and tile rendering are stateless; layer swapping is modelled under smooth-forecast-scrub"
+    },
+    "live-map/Wasd pan": {
+      "waived": "a per-frame loop over the held keys; covered by tests with a driven clock"
+    },
+    "live-map/Wide views fill in": {
+      "waived": "timing arithmetic and pure cropping; covered by unit tests"
+    },
+    "mobile/Auto detect": {
+      "waived": "one media query; covered by tests that evaluate it"
+    },
+    "mobile/Bottom tab bar": {
+      "waived": "conditional rendering; covered by tests"
+    },
+    "mobile/Map sheets": {
+      "waived": "visual layout (CSS sheet, tap targets, pinch); needs a real device or browser"
+    },
+    "mobile/Safe areas": {
+      "waived": "pure CSS layout on notched hardware; needs a real device or browser"
+    },
+    "mobile/Touch 3d": {
+      "waived": "two-finger gestures are handled by the browser and deck.gl; left unverified"
+    },
+    "offline-flight/Download covers reroutes and climbs": {
+      "waived": "geometric coverage of a grid, checked directly on the real slabs"
+    },
+    "offline-flight/Opens with no connection": {
+      "waived": "one request answered per event and a pure redirect rule, no shared mutable state to explore"
+    },
+    "offline-flight/Position keeps updating offline": {
+      "waived": "numeric estimate over time and distance, no concurrent state"
+    },
+    "offline-flight/Updates in short windows": {
+      "links": [
+        {
+          "link": "quint formal/models/offlineSlabs.qnt packInUseIsWhole invariant tlc main=offlineSlabs",
+          "expect": "holds",
+          "definition": "file:eedaf0f409269bbb"
+        },
+        {
+          "link": "quint formal/models/offlineSlabs.qnt packInUseIsWhole invariant tlc main=offlineSlabsNoLock",
+          "expect": "fails",
+          "definition": "file:eedaf0f409269bbb"
+        },
+        {
+          "link": "quint formal/models/offlineSlabs.qnt packInUseIsWhole invariant tlc main=offlineSlabsNoVerify",
+          "expect": "fails",
+          "definition": "file:eedaf0f409269bbb"
+        }
+      ]
+    },
+    "offline-flight/Usable from gate until airborne": {
+      "waived": "end-to-end behaviour across the pack, storage and analyzer; its download steps are modelled under updates-in-short-windows"
+    },
+    "route-analysis/Aircraft class from flight": {
+      "waived": "a lookup table and a distance threshold; covered by endpoint and page tests"
+    },
+    "route-analysis/Analysis load order": {
+      "waived": "timing bounds and caching; covered by endpoint and page tests that hold a lookup open"
+    },
+    "route-analysis/Analyze airport pair": {
+      "waived": "great-circle and profile arithmetic with no interleaving; covered by unit and endpoint tests"
+    },
+    "route-analysis/Boarding pass search": {
+      "waived": "page layout and form contents, with no state machine to check"
+    },
+    "route-analysis/Coverage notes": {
+      "waived": "notes chosen from the data present; covered by unit and page tests"
+    },
+    "route-analysis/Flown track path": {
+      "waived": "a priority choice and averaging arithmetic over flown tracks; covered by endpoint and page tests"
+    },
+    "route-analysis/Lookup flight by number": {
+      "waived": "a fixed order of fallbacks over external data with no concurrency; covered by endpoint and page tests"
+    },
+    "route-analysis/Near ground excluded": {
+      "waived": "a filter on altitude before aggregating; covered by unit tests"
+    },
+    "route-analysis/Plain language verdict": {
+      "waived": "a case analysis on the worst category and forecast reach; covered by unit tests"
+    },
+    "route-analysis/Route 3d exploration": {
+      "waived": "a one-way handover through local storage and camera fitting; covered by page tests"
+    },
+    "route-analysis/Route 3d line matches blocks": {
+      "waived": "pure geometry lookups; covered by unit tests"
+    },
+    "route-analysis/Route flights for day": {
+      "waived": "a list built from one timetable read, with no ordering between actors; covered by unit and page tests"
+    },
+    "route-analysis/Route map legend": {
+      "waived": "static map content derived from the analysis"
+    },
+    "route-analysis/Timeline and breakdown": {
+      "waived": "aggregation over the sampled points; covered by unit and page tests"
+    },
+    "route-analysis/Timeline readout": {
+      "waived": "a pointer position mapped to a point; covered by component tests"
+    },
+    "route-analysis/Track search low priority": {
+      "waived": "an operating-system scheduling priority, outside what a model can show"
+    },
+    "route-analysis/Verdict pass tabs": {
+      "waived": "tab contents and layout, with no state machine beyond the selected tab"
+    },
+    "tooling/Checks run before push": {
+      "waived": "a linear script pipeline; covered by tests that run the real scripts"
+    },
+    "turbulence-data/Cached data survives restart": {
+      "links": [
+        {
+          "link": "quint formal/models/nowcastPickup.qnt servedIsWhole invariant tlc main=nowcastPickup",
+          "expect": "holds",
+          "definition": "file:cddfbc9492b56159"
+        },
+        {
+          "link": "quint formal/models/nowcastPickup.qnt servedIsWhole invariant tlc main=nowcastPickupMarkerFirst",
+          "expect": "fails",
+          "definition": "file:cddfbc9492b56159"
+        }
+      ]
+    },
+    "turbulence-data/Forecast fetches only needed levels": {
+      "waived": "which messages and levels are requested is a fixed computation on the index file, with no state or interleaving to model"
+    },
+    "turbulence-data/Forecast usable while loading": {
+      "links": [
+        {
+          "link": "quint formal/models/cycleRefresh.qnt partialIsRetried invariant tlc main=cycleRefresh",
+          "expect": "holds",
+          "definition": "file:883b4130f1a5c331"
+        },
+        {
+          "link": "quint formal/models/cycleRefresh.qnt partialIsRetried invariant tlc main=cycleRefreshUntracked",
+          "expect": "fails",
+          "definition": "file:883b4130f1a5c331"
+        },
+        {
+          "link": "quint formal/models/cycleRefresh.qnt wholeStaysWhole invariant tlc main=cycleRefresh",
+          "expect": "holds",
+          "definition": "file:883b4130f1a5c331"
+        },
+        {
+          "link": "quint formal/models/cycleRefresh.qnt wholeStaysWhole invariant tlc main=cycleRefreshUnguarded",
+          "expect": "fails",
+          "definition": "file:883b4130f1a5c331"
+        }
+      ]
+    },
+    "turbulence-data/Global blend at gtg edge": {
+      "waived": "spatial interpolation arithmetic"
+    },
+    "turbulence-data/Global layer matches gtg": {
+      "waived": "a numerical index and lookup table; its statistical agreement with GTG is measured offline, not provable by a state model"
+    },
+    "turbulence-data/Global layer outside gtg": {
+      "waived": "grid geometry and interpolation arithmetic"
+    },
+    "turbulence-data/Global layer refresh": {
+      "waived": "a polling interval, request URL and disk round trip; the partial-cycle retry it shares with the forecast is modelled in formal/models/cycleRefresh.qnt"
+    },
+    "turbulence-data/Global layer switch": {
+      "waived": "a start-up configuration flag"
+    },
+    "turbulence-data/Global layer uses wafs": {
+      "waived": "blending arithmetic and image decoding, with no transitions"
+    },
+    "turbulence-data/Nowcast blended into first hour": {
+      "waived": "an interpolation arithmetic rule, checked at sample times by tests"
+    },
+    "turbulence-data/Nowcast picked up quickly": {
+      "links": [
+        {
+          "link": "quint formal/models/nowcastPickup.qnt neverOlder invariant tlc main=nowcastPickup",
+          "expect": "holds",
+          "definition": "file:cddfbc9492b56159"
+        },
+        {
+          "link": "quint formal/models/nowcastPickup.qnt neverOlder invariant tlc main=nowcastPickupUnfiltered",
+          "expect": "fails",
+          "definition": "file:cddfbc9492b56159"
+        }
+      ]
+    },
+    "turbulence-data/Outside coverage is no data": {
+      "waived": "a pure lookup rule over the loaded grids"
+    },
+    "turbulence-data/Status lists loaded frames": {
+      "waived": "a read-only rendering of the loaded frames, with no transitions"
+    },
+    "view-3d/All levels": {
+      "waived": "pure filter over levels"
+    },
+    "view-3d/Flight corridor": {
+      "waived": "pure sampling and classification"
+    },
+    "view-3d/Flight projections": {
+      "waived": "canvas drawing and pointer layout"
+    },
+    "view-3d/Flight what if": {
+      "waived": "pure path and minute calculations"
+    },
+    "view-3d/Level under pointer": {
+      "waived": "pure lookup and formatting"
+    },
+    "view-3d/Loads on demand": {
+      "waived": "property of the static import graph"
+    },
+    "view-3d/Loads without freezing": {
+      "waived": "one worker posting an ordered stream to one reader, no interleaving to explore"
+    },
+    "view-3d/No separate page": {
+      "waived": "static route table"
+    },
+    "view-3d/Operable in 3s": {
+      "waived": "a wall-clock performance goal"
+    },
+    "view-3d/True heights": {
+      "waived": "arithmetic on one projection factor"
+    },
+    "view-3d/Volume voxels": {
+      "waived": "pure data transformation"
+    }
+  },
+  "review": {
+    "airports/Search airports": {
+      "intent": "817517e0a427881f",
+      "tests": [
+        "airports/search-airports:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/AirportsEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/storage/stores/AirportsStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/AirportsSearchTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Aircraft class from adsb": {
+      "intent": "054f54879d2a6f5f",
+      "tests": [
+        "categories/aircraft-class-from-adsb:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceCategory.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Class specific thresholds": {
+      "intent": "8aaffa0abc24f36f",
+      "tests": [
+        "categories/class-specific-thresholds:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/AircraftResponseTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Consistent category colours": {
+      "intent": "8c55fb8c8a9e2aec",
+      "tests": [
+        "categories/consistent-category-colours:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala",
+        "Implementation frontend/src/api/turbulence.ts",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala",
+        "Test-source frontend/src/components/turbulence/__tests__/categoryColours.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Daily pirep calibration samples": {
+      "intent": "a4c3d3273bb12d06",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "test_categories__daily_pirep_calibration_samples__"
+      ],
+      "bindings": [
+        "Implementation data-pipeline/calibrate.py",
+        "Implementation data-pipeline/modal_collect.py",
+        "Test-source data-pipeline/tests/test_calibration_job.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Medium thresholds calibrated": {
+      "intent": "70cb72735cbdccc3",
+      "tests": [
+        "categories/medium-thresholds-calibrated:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceCategory.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Pirep severity research model": {
+      "intent": "2587a3530edc1924",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "test_categories__pirep_severity_research_model__"
+      ],
+      "bindings": [
+        "Implementation data-pipeline/modal_train.py",
+        "Implementation data-pipeline/severity_model.py",
+        "Test-source data-pipeline/tests/test_calibration_job.py",
+        "Test-source data-pipeline/tests/test_severity_model.py"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "categories/Wing loading response": {
+      "intent": "a85e054783f6534b",
+      "tests": [
+        "categories/wing-loading-response:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/AircraftResponseTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Ci disabled": {
+      "intent": "09ea2493f35170f8",
+      "tests": [
+        "deployment/ci-disabled:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation .github/workflows/scala.yml",
+        "Implementation .github/workflows/specify.yml",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/DeploymentTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Egress budget": {
+      "intent": "3beb7fda3ede899f",
+      "tests": [
+        "deployment/egress-budget:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Implementation deployment/render/nginx.conf",
+        "Implementation frontend/public/robots.txt",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/PackEndpointTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala",
+        "Test-source frontend/src/__tests__/deployment.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Every view load time": {
+      "intent": "46ccfd01fb093817",
+      "tests": [],
+      "bindings": [
+        "Implementation deployment/render/nginx.conf",
+        "Implementation frontend/src/main.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Keep awake on render": {
+      "intent": "26fbfc7129cdc1bb",
+      "tests": [
+        "deployment/keep-awake-on-render:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/background/KeepAwake.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/background/KeepAwakeTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Map tiles off jvm": {
+      "intent": "ae4eb5ab934ad7cc",
+      "tests": [
+        "deployment/map-tiles-off-jvm:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/modules/BackgroundJobsModule.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileFiles.scala",
+        "Implementation deployment/render/nginx.conf",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TileFilesTest.scala",
+        "Test-source frontend/src/__tests__/deployment.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/latestTiles.qnt 9f4e903dbae86493122db3ea6ff218da41e42d919eb2573a259c4200de6d7796"
+      ]
+    },
+    "deployment/Render free plan": {
+      "intent": "f32eda459362d5b0",
+      "tests": [
+        "deployment/render-free-plan:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation Dockerfile",
+        "Implementation render.yaml",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/DeploymentTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Run locally": {
+      "intent": "4c43284fa652b497",
+      "tests": [
+        "deployment/run-locally:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation dev/run-backend.sh",
+        "Implementation run.sh",
+        "Test-source frontend/src/__tests__/deployment.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "deployment/Static files off jvm": {
+      "intent": "9a49421b0c87e37d",
+      "tests": [
+        "deployment/static-files-off-jvm:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation Dockerfile",
+        "Implementation deployment/render/entrypoint.sh",
+        "Implementation deployment/render/nginx.conf",
+        "Test-source frontend/src/__tests__/deployment.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "edr-model-preview/Edr model preview caches never mix": {
+      "intent": "df5aa751679a65b6",
+      "tests": [
+        "edr-model-preview/edr-model-preview-caches-never-mix:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/EdrFrame.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/edrCacheKeys.qnt 51703534b8043c9d0d9982925497b1fd6279e7e0efbe4450902b95e8308c4838"
+      ]
+    },
+    "edr-model-preview/Edr model preview fails fast": {
+      "intent": "34e18f2eff224fa2",
+      "tests": [
+        "edr-model-preview/edr-model-preview-fails-fast:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "edr-model-preview/Edr model preview local run": {
+      "intent": "023d6e067adc7e9a",
+      "tests": [
+        "edr-model-preview/edr-model-preview-local-run:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation dev/README.md",
+        "Implementation dev/run-backend.sh",
+        "Implementation run.sh",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "edr-model-preview/Edr model preview off by default": {
+      "intent": "38839e7f58ad34cb",
+      "tests": [
+        "edr-model-preview/edr-model-preview-off-by-default:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "edr-model-preview/Edr model preview redraws everything": {
+      "intent": "870c36a10a15bc76",
+      "tests": [
+        "edr-model-preview/edr-model-preview-redraws-everything:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "edr-model-preview/Edr model preview status": {
+      "intent": "dd123c339c1e0d88",
+      "tests": [
+        "edr-model-preview/edr-model-preview-status:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Follow first update from cache": {
+      "intent": "fdb4a47f7ce36c89",
+      "tests": [
+        "follow-flight/follow-first-update-from-cache:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveTrafficService.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/sharedFetch.qnt f25d4eaf2aff6cb5f497cd46008d814ba01228e54218f4a6239084ca748d2e86"
+      ]
+    },
+    "follow-flight/Follow map ribbon": {
+      "intent": "2ac877666b8717cf",
+      "tests": [
+        "follow-flight/follow-map-ribbon:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/followMap.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Follow on live map": {
+      "intent": "b13c5dd90a8f5c70",
+      "tests": [
+        "follow-flight/follow-on-live-map:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/layout/navRoutes.ts",
+        "Implementation frontend/src/router/index.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/router/__tests__/followLinks.spec.ts",
+        "Test-source frontend/src/views/__tests__/followMap.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Follow strip": {
+      "intent": "eff196578068a21b",
+      "tests": [
+        "follow-flight/follow-strip:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/FollowStrip.vue",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/components/turbulence/__tests__/followStrip.spec.ts",
+        "Test-source frontend/src/views/__tests__/followMap.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Follow updates delivered promptly": {
+      "intent": "4df7729e98951ba6",
+      "tests": [
+        "follow-flight/follow-updates-delivered-promptly:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/LiveEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveTrafficClient.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/LiveStreamTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficFallbackTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Follow updates every ten seconds": {
+      "intent": "402a8048dbf4f556",
+      "tests": [
+        "follow-flight/follow-updates-every-ten-seconds:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/LiveEndpoint.scala",
+        "Implementation frontend/src/api/follow.ts",
+        "Implementation frontend/src/components/turbulence/FollowStrip.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/LiveEndpointTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/LiveStreamTest.scala",
+        "Test-source frontend/src/api/__tests__/follow.spec.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/followStrip.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/followStream.qnt e13d7504a74c58a35d8fe9e7f91e28f668e728d9c35fbb1f2c6dec4db88cad10"
+      ]
+    },
+    "follow-flight/Next hour headline": {
+      "intent": "548db8a1627767dc",
+      "tests": [
+        "follow-flight/next-hour-headline:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/No data outside coverage": {
+      "intent": "0058eedf2f1b13d8",
+      "tests": [
+        "follow-flight/no-data-outside-coverage:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "follow-flight/Route only if heading there": {
+      "intent": "dcc48a57a7b0eb2e",
+      "tests": [
+        "follow-flight/route-only-if-heading-there:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveTrafficClient.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Add flight by number": {
+      "intent": "de9b8d0d78aa5c73",
+      "tests": [
+        "live-map/add-flight-by-number:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Add flight by route": {
+      "intent": "3627c70a84862ab9",
+      "tests": [
+        "live-map/add-flight-by-route:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation frontend/src/api/flights.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala",
+        "Test-source frontend/src/api/__tests__/liveTraffic.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Altitude rail": {
+      "intent": "8e92be4ea8a45732",
+      "tests": [
+        "live-map/altitude-rail:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/AltitudeRail.vue",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts",
+        "Test-source frontend/src/views/__tests__/templates.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Coarse layer visible": {
+      "intent": "ab3d425879ad7fb6",
+      "tests": [
+        "live-map/coarse-layer-visible:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala",
+        "Implementation frontend/src/components/turbulence/TurbulenceLegend.vue",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TileRendererTest.scala",
+        "Test-source frontend/src/views/__tests__/EdrHover.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts",
+        "Test-source frontend/src/views/__tests__/templates.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Edr on hover": {
+      "intent": "af256a36870604aa",
+      "tests": [
+        "live-map/edr-on-hover:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Implementation frontend/src/components/turbulence/EdrHover.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala",
+        "Test-source frontend/src/views/__tests__/EdrHover.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/edrHover.qnt 36776247a9dd60228cd9acb05badbff06164aee9840bc14df9ed80977430afac"
+      ]
+    },
+    "live-map/Fast first paint": {
+      "intent": "deb6e3bbc0c0b367",
+      "tests": [],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala",
+        "Implementation frontend/index.html",
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Flights stream in": {
+      "intent": "e730bf66de30e352",
+      "tests": [
+        "live-map/flights-stream-in:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/planeIcon.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/flightsStream.qnt 214a0a5279a3299cc4b0e705c0e140b4f0a0098dfd765366990b3a5d602f616f"
+      ]
+    },
+    "live-map/Flights toggle": {
+      "intent": "053ca34446e70ab6",
+      "tests": [
+        "live-map/flights-toggle:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Flights toggle fits panel": {
+      "intent": "87b6b81881d1f8f4",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Inspect cursor": {
+      "intent": "37cffee2f501b2d2",
+      "tests": [
+        "live-map/inspect-cursor:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/mapCursor.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/components/turbulence/__tests__/mapCursor.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Live aircraft with turbulence": {
+      "intent": "3765edf86e39b538",
+      "tests": [
+        "live-map/live-aircraft-with-turbulence:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/LiveEndpoint.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/LiveEndpointTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Load time goal": {
+      "intent": "fcc19e02cbdae3bd",
+      "tests": [],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Implementation frontend/index.html",
+        "Implementation frontend/src/sw.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Neutral planes with turbulence ring": {
+      "intent": "1201e031145c0044",
+      "tests": [
+        "live-map/neutral-planes-with-turbulence-ring:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/TurbulenceLegend.vue",
+        "Implementation frontend/src/components/turbulence/planeIcon.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/planeIcon.spec.ts",
+        "Test-source frontend/src/views/__tests__/templates.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Pause when hidden or idle": {
+      "intent": "9b35b51f5fb8c938",
+      "tests": [
+        "live-map/pause-when-hidden-or-idle:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/FollowStrip.vue",
+        "Implementation frontend/src/util/usePageActive.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/util/__tests__/usePageActive.spec.ts",
+        "Test-source frontend/src/views/__tests__/FollowStrip.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/livePolling.qnt c8a2bbd73ecfb810926e3815f25422bd5c492ca0ba3ae896a9b3ce177bba50ec"
+      ]
+    },
+    "live-map/Qe rotate": {
+      "intent": "f54cf03710d306ca",
+      "tests": [
+        "live-map/qe-rotate:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/util/keyPan.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/util/__tests__/keyPan.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Random flights sample": {
+      "intent": "b3cda02ca7009f6b",
+      "tests": [
+        "live-map/random-flights-sample:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Root opens map": {
+      "intent": "dbee9d5637b0b41e",
+      "tests": [
+        "live-map/root-opens-map:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/router/index.ts",
+        "Test-source frontend/src/router/__tests__/root.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Shift drag into 3d": {
+      "intent": "309d4701516c9f21",
+      "tests": [
+        "live-map/shift-drag-into-3d:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/Map3D.vue",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Smooth forecast scrub": {
+      "intent": "c3b9e722958b4d0b",
+      "tests": [
+        "live-map/smooth-forecast-scrub:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/util/network.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/tileSwap.qnt b49e3d80e7ca18583b7ba4e7733ce5049d8a78e409d2e3d29dc3fbb85e8a1ce2"
+      ]
+    },
+    "live-map/Smooth map motion": {
+      "intent": "6308ec3a4da158ac",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/util/keyPan.ts",
+        "Implementation frontend/src/util/smoothWheelZoom.ts",
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Toggle 2d 3d": {
+      "intent": "92fc02a287f4862c",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Turbulence overlay by level": {
+      "intent": "67ac211dbc79315d",
+      "tests": [
+        "live-map/turbulence-overlay-by-level:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Wasd pan": {
+      "intent": "bb04ce2e23a680e0",
+      "tests": [
+        "live-map/wasd-pan:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/util/keyPan.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/util/__tests__/keyPan.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "live-map/Wide views fill in": {
+      "intent": "ef1f64c16b8d08be",
+      "tests": [
+        "live-map/wide-views-fill-in:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/LiveEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/LiveTrafficService.scala",
+        "Implementation frontend/src/util/trafficPoll.ts",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/LiveEndpointTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala",
+        "Test-source frontend/src/api/__tests__/liveTraffic.spec.ts",
+        "Test-source frontend/src/util/__tests__/trafficPoll.spec.ts",
+        "Test-source frontend/src/views/__tests__/LiveMapView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "mobile/Auto detect": {
+      "intent": "694080d7c4ecfc09",
+      "tests": [
+        "mobile/auto-detect:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/util/useMobile.ts",
+        "Test-source frontend/src/util/__tests__/useMobile.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "mobile/Bottom tab bar": {
+      "intent": "1251b7d78b1f86df",
+      "tests": [
+        "mobile/bottom-tab-bar:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/App.vue",
+        "Implementation frontend/src/components/layout/AppBar.vue",
+        "Implementation frontend/src/components/layout/MobileNav.vue",
+        "Test-source frontend/src/views/__tests__/templates.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "mobile/Map sheets": {
+      "intent": "b2667e1bdf40f400",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/TurbulenceLegend.vue",
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "mobile/Safe areas": {
+      "intent": "7ac3bb1e57e486d9",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/index.html",
+        "Implementation frontend/src/assets/style/base.css"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "mobile/Touch 3d": {
+      "intent": "73f496b8a4136b29",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/Map3D.vue",
+        "Implementation frontend/src/views/LiveMapView.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "offline-flight/Download covers reroutes and climbs": {
+      "intent": "00f388a21adeb4ed",
+      "tests": [
+        "offline-flight/download-covers-reroutes-and-climbs:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/FlightPack.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/FlightPackTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "offline-flight/Opens with no connection": {
+      "intent": "68ef8f2313699ada",
+      "tests": [
+        "offline-flight/opens-with-no-connection:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/router/index.ts",
+        "Implementation frontend/src/sw.ts",
+        "Test-source frontend/src/__tests__/opensOffline.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "offline-flight/Position keeps updating offline": {
+      "intent": "ec7704227c05a672",
+      "tests": [
+        "offline-flight/position-keeps-updating-offline:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/fly/position.ts",
+        "Test-source frontend/src/fly/__tests__/position.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "offline-flight/Updates in short windows": {
+      "intent": "60ec80363bb1e377",
+      "tests": [
+        "offline-flight/updates-in-short-windows:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation frontend/src/fly/downloads.ts",
+        "Implementation frontend/src/fly/sync.ts",
+        "Implementation frontend/src/sw.ts",
+        "Test-source frontend/src/fly/__tests__/downloads.spec.ts",
+        "Test-source frontend/src/fly/__tests__/offline.spec.ts",
+        "Test-source frontend/src/fly/__tests__/sync.spec.ts"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/offlineSlabs.qnt eedaf0f409269bbbbd0bb0fdf41d48abe7f7a031051d484f49eaed1768faace9"
+      ]
+    },
+    "offline-flight/Usable from gate until airborne": {
+      "intent": "41e6f8a2bd55073c",
+      "tests": [
+        "offline-flight/usable-from-gate-until-airborne:",
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/PackEndpoint.scala",
+        "Implementation frontend/src/fly/downloads.ts",
+        "Implementation frontend/src/fly/sync.ts",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/PackEndpointTest.scala",
+        "Test-source frontend/src/fly/__tests__/downloads.spec.ts",
+        "Test-source frontend/src/fly/__tests__/offline.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Aircraft class from flight": {
+      "intent": "a158a9917aff26ee",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/aircraft-class-from-flight:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Analysis load order": {
+      "intent": "7521484b7e6b26fb",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/analysis-load-order:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation frontend/index.html",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Analyze airport pair": {
+      "intent": "775a8aa11e5ca4d0",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/analyze-airport-pair:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Boarding pass search": {
+      "intent": "9cf85d47810cc0c2",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/boarding-pass-search:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Coverage notes": {
+      "intent": "8a1fb64d9e4bc7a8",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/coverage-notes:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Flown track path": {
+      "intent": "350a0847945f8af2",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/flown-track-path:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/RouteSchedule.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Lookup flight by number": {
+      "intent": "5b31937bcdc74236",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/lookup-flight-by-number:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/Timetable.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Near ground excluded": {
+      "intent": "50904279b6cfde10",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/near-ground-excluded:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Plain language verdict": {
+      "intent": "f1a9ae67cfd71bdb",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/plain-language-verdict:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Route 3d exploration": {
+      "intent": "5a0f1320982e1c05",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/route-3d-exploration:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts",
+        "Test-source frontend/src/views/__tests__/followMap.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Route 3d line matches blocks": {
+      "intent": "56ff00fda2aced56",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/route-3d-line-matches-blocks:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/Map3D.vue",
+        "Implementation frontend/src/components/turbulence/corridor.ts",
+        "Implementation frontend/src/components/turbulence/routeBlocks.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/routeLineColor.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Route flights for day": {
+      "intent": "c297302e54477c59",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/route-flights-for-day:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/RouteSchedule.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/Timetable.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/RouteScheduleServiceTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Route map legend": {
+      "intent": "9507da78b923d238",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/route-map-legend:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/analysis/RouteMap.vue",
+        "Test-source frontend/src/components/analysis/__tests__/routeMap.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Timeline and breakdown": {
+      "intent": "8df0e9444692ad8b",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/timeline-and-breakdown:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala",
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Timeline readout": {
+      "intent": "2c381b871735f243",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/timeline-readout:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/analysis/RouteMap.vue",
+        "Implementation frontend/src/components/analysis/TimelineBar.vue",
+        "Implementation frontend/src/components/analysis/TurbulenceProfile.vue",
+        "Test-source frontend/src/components/analysis/__tests__/routeMap.spec.ts",
+        "Test-source frontend/src/components/analysis/__tests__/timeline.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Track search low priority": {
+      "intent": "c1cbbbd292b2190e",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/track-search-low-priority:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/live/RouteSchedule.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/util/MoreExecutors.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/live/RouteScheduleServiceTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "route-analysis/Verdict pass tabs": {
+      "intent": "b9e9390c7ef17fda",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "route-analysis/verdict-pass-tabs:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/views/AnalyzeView.vue",
+        "Test-source frontend/src/views/__tests__/analyzeView.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "tooling/Checks run before push": {
+      "intent": "eeb9c158b9541c56",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "tooling/checks-run-before-push:"
+      ],
+      "bindings": [
+        "Implementation frontend/eslint.config.ts",
+        "Implementation project/plugins.sbt",
+        "Implementation scripts/lint.sh",
+        "Implementation scripts/merge_junit.py",
+        "Implementation scripts/test-reports.sh",
+        "Test-source frontend/src/__tests__/lintRules.spec.ts",
+        "Test-source frontend/src/__tests__/tooling.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Cached data survives restart": {
+      "intent": "c174168e599e8a12",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/cached-data-survives-restart:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/NowcastHandoff.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/NowcastHandoffTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/nowcastPickup.qnt cddfbc9492b561592fe35050e279c1a1f26095d9bd7feab8dce70014a664fb12"
+      ]
+    },
+    "turbulence-data/Forecast fetches only needed levels": {
+      "intent": "b0547f999e88baf8",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/forecast-fetches-only-needed-levels:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Forecast usable while loading": {
+      "intent": "58299c558af784de",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/forecast-usable-while-loading:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/cycleRefresh.qnt 883b4130f1a5c331d18235147733f3911e6f0da79c927e8a27c1e194ff329434"
+      ]
+    },
+    "turbulence-data/Global blend at gtg edge": {
+      "intent": "644cd56deec37147",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-blend-at-gtg-edge:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TileRendererTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Global layer matches gtg": {
+      "intent": "3036a8c8a573822f",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-layer-matches-gtg:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/GfsTurbulence.scala",
+        "Implementation data-pipeline/gfs_turbulence.py",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Global layer outside gtg": {
+      "intent": "0c3ef1029b5995f3",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-layer-outside-gtg:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/GlobalGrid.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Global layer refresh": {
+      "intent": "7318a146b149cbc2",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-layer-refresh:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Global layer switch": {
+      "intent": "a71ca4f63136f7af",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-layer-switch:"
+      ],
+      "bindings": [
+        "Implementation Dockerfile",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Global layer uses wafs": {
+      "intent": "658299c233664d1d",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/global-layer-uses-wafs:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/GfsTurbulence.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/Wafs.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Nowcast blended into first hour": {
+      "intent": "d6128346e2a152a6",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/nowcast-blended-into-first-hour:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Nowcast picked up quickly": {
+      "intent": "1ac65ac88ed5b93d",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/nowcast-picked-up-quickly:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/Throttle.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala",
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceFeeds.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala"
+      ],
+      "bounds": [],
+      "models": [
+        "formal/models/nowcastPickup.qnt cddfbc9492b561592fe35050e279c1a1f26095d9bd7feab8dce70014a664fb12"
+      ]
+    },
+    "turbulence-data/Outside coverage is no data": {
+      "intent": "d1c19e42091e22de",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/outside-coverage-is-no-data:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "turbulence-data/Status lists loaded frames": {
+      "intent": "db0dfa333ba613e6",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "turbulence-data/status-lists-loaded-frames:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/All levels": {
+      "intent": "5d4f809050d8e64b",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/all-levels:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/AltitudeRail.vue",
+        "Implementation frontend/src/components/turbulence/columns.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Flight corridor": {
+      "intent": "fbd400da9edd6cc4",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/flight-corridor:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/RouteCorridor.scala",
+        "Implementation frontend/src/components/turbulence/corridor.ts",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/RouteCorridorTest.scala",
+        "Test-source frontend/src/components/turbulence/__tests__/corridor.spec.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Flight projections": {
+      "intent": "052fcab0f748253d",
+      "tests": [],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/CorridorProjections.vue"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Flight what if": {
+      "intent": "e3256046d2c38264",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/flight-what-if:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/api/flights.ts",
+        "Implementation frontend/src/components/turbulence/corridor.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/corridor.spec.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Level under pointer": {
+      "intent": "4ab6406ad727e302",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/level-under-pointer:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/columns.ts",
+        "Implementation frontend/src/components/turbulence/volumeProfile.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/volumeProfile.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Loads on demand": {
+      "intent": "ed718b095ee520cd",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/loads-on-demand:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/util/network.ts",
+        "Implementation frontend/src/views/LiveMapView.vue",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Loads without freezing": {
+      "intent": "224639aaef71d795",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/loads-without-freezing:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/Map3D.vue",
+        "Implementation frontend/src/components/turbulence/volumeWorker.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/No separate page": {
+      "intent": "7d4a5babd5e62dfb",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/no-separate-page:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/router/index.ts",
+        "Test-source frontend/src/__tests__/opensOffline.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Operable in 3s": {
+      "intent": "05af908657acaa66",
+      "tests": [],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/VolumeSampler.scala",
+        "Implementation frontend/src/components/turbulence/Map3D.vue",
+        "Implementation frontend/src/components/turbulence/volumeCodec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/True heights": {
+      "intent": "0f9dbdefd023c5e7",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/true-heights:"
+      ],
+      "bindings": [
+        "Implementation frontend/src/components/turbulence/scene3d.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    },
+    "view-3d/Volume voxels": {
+      "intent": "a1a8e41fd6279ab2",
+      "tests": [
+        "report: reports/backend.xml",
+        "report: reports/data-pipeline.xml",
+        "report: reports/frontend.xml",
+        "view-3d/volume-voxels:"
+      ],
+      "bindings": [
+        "Implementation backend/src/main/scala/com/gm2211/turbol/turbulence/VolumeSampler.scala",
+        "Implementation frontend/src/components/turbulence/columns.ts",
+        "Implementation frontend/src/components/turbulence/volumeBuild.ts",
+        "Test-source backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala",
+        "Test-source frontend/src/components/turbulence/__tests__/view3d.spec.ts",
+        "Test-source frontend/src/components/turbulence/__tests__/volumeBuild.spec.ts"
+      ],
+      "bounds": [],
+      "models": []
+    }
+  }
+}

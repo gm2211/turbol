@@ -235,7 +235,7 @@ def collect(calib_dir=CALIB_DIR):
         groups = by_slot(minutes)
         print(f"{product}: {len(groups)} files to sample")
 
-        def fetch(slot):
+        def fetch(slot, groups=groups, product=product):
             lv = {gc.level_m_for_ft(ft) for o in groups[slot] for ft in levels_for(o)}
             return (download_gtgn(slot, grib_tmp) if product == "gtgn"
                     else download_gtg(slot, lv, grib_tmp))
@@ -314,8 +314,8 @@ def fit(obs, product, radius, rng, n_boot=500):
             pod_pofd_at_old=[round(float(x), 3) for x in peirce(neg, pos, old)[1:]],
             scores=[round(float(s), 4) for s in scores])
     by_level = defaultdict(list)
-    for e, l in zip(edr, lv):
-        by_level[float(l)].append(float(e))
+    for e, level in zip(edr, lv):
+        by_level[float(level)].append(float(e))
     out["median_by_level"] = {k: round(float(np.median(v)), 3) for k, v in sorted(by_level.items())}
     out["n_by_level"] = {k: len(v) for k, v in sorted(by_level.items())}
     return out

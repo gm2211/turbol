@@ -27,7 +27,9 @@ class NowcastHandoffTest extends BaseTest {
     out.toByteArray
   }
 
-  test("the new instance gets the running one's newest complete nowcast, file for file") {
+  test(
+    "turbulence-data/cached-data-survives-restart: the new instance gets the running one's newest complete nowcast, file for file"
+  ) {
     val old = Files.createTempDirectory("old")
     nowcast(old, 100)
     nowcast(old, 200)
@@ -45,7 +47,9 @@ class NowcastHandoffTest extends BaseTest {
     NowcastHandoff.latest(fresh) shouldBe Some(copy)
   }
 
-  test("a cut-off transfer or an older instance's web page leaves nothing behind") {
+  test(
+    "turbulence-data/cached-data-survives-restart: a cut-off transfer or an older instance's web page leaves nothing behind"
+  ) {
     val old = Files.createTempDirectory("old")
     val bytes = packed(nowcast(old, 100))
     val fresh = Files.createTempDirectory("new")

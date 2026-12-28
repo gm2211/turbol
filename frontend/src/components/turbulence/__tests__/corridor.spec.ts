@@ -39,13 +39,13 @@ points.forEach((_, k) =>
 const corridor: Corridor = { levelsFt, offsetsKm, points: points.length, edr }
 
 describe('corridor', () => {
-  it('classifies a cell as felt by the aircraft', () => {
+  it('view-3d/flight-corridor: classifies a cell as felt by the aircraft', () => {
     expect(corridorCategory(corridor, 4, 2, 1, 1, t)).toBe(2)
     // A heavy jet feeling 0.6 of it: 0.12, light.
     expect(corridorCategory(corridor, 4, 2, 1, 0.6, t)).toBe(1)
   })
 
-  it('eases a climb in after takeoff and out before landing', () => {
+  it('view-3d/flight-what-if: eases a climb in after takeoff and out before landing', () => {
     const path = whatIfPath(corridor, points, { shiftFt: 2000, offsetKm: 0 })
     expect(path.map((p) => levelsFt[p.level])).toEqual([
       0, 1000, 1000, 2000, 2000, 2000, 1000, 1000, 0
@@ -53,7 +53,7 @@ describe('corridor', () => {
     expect(path[4]!.altitudeFt).toBe(37000)
   })
 
-  it('counts the minutes at each category along a path', () => {
+  it('view-3d/flight-what-if: counts the minutes at each category along a path', () => {
     const planned = minutesByCategory(
       corridor,
       points,
@@ -66,7 +66,7 @@ describe('corridor', () => {
     expect(roughMinutes(minutesByCategory(corridor, points, higher, 1, t))).toBe(0)
   })
 
-  it('finds the smallest change that avoids the rough air', () => {
+  it('view-3d/flight-what-if: finds the smallest change that avoids the rough air', () => {
     expect(bestWhatIf(corridor, points, 1, t).whatIf).toEqual({ shiftFt: 1000, offsetKm: 0 })
   })
 })

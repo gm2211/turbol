@@ -55,6 +55,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { flightLevel } from '@/api/turbulence'
+import { isAllLevels, railMaxFt, railMinFt } from '@/components/turbulence/columns'
 
 const props = defineProps<{
   range: boolean
@@ -67,8 +68,8 @@ const emit = defineEmits<{
   'update:band': [band: [number, number]]
 }>()
 
-const minFt = 1000
-const maxFt = 45000
+const minFt = railMinFt
+const maxFt = railMaxFt
 const ticks = { 10000: 'FL100', 20000: 'FL200', 30000: 'FL300', 40000: 'FL400' }
 
 // Dragging moves the drafts; the map only reloads when the thumb is let go.
@@ -83,7 +84,7 @@ watch(
   (b) => (draftBand.value = [...b])
 )
 
-const isAll = computed(() => draftBand.value[0] <= minFt && draftBand.value[1] >= maxFt)
+const isAll = computed(() => isAllLevels(draftBand.value))
 const bandLabel = computed(() =>
   isAll.value
     ? 'All levels'

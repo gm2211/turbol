@@ -59,7 +59,7 @@ class TileRendererTest extends BaseTest {
     renderer.render(frame, None, 35000, 5, 21, 12) should be theSameInstanceAs png
   }
 
-  test("outside GTG the global layer fills in, blended across GTG's edge") {
+  test("turbulence-data/global-blend-at-gtg-edge: outside GTG the global layer fills in, blended across GTG's edge") {
     val global = TurbulenceTestData.uniformFrame(FrameKind.Global, Instant.EPOCH, Map(35000 -> 0.30))
     val gtg = TurbulenceTestData.uniformFrame(FrameKind.Nowcast, Instant.EPOCH, Map(35000 -> 0.02))
     val (z, x, y) = (4, 4, 5) // western Atlantic: GTG's east edge runs through it
@@ -80,6 +80,23 @@ class TileRendererTest extends BaseTest {
       seen += (if (w >= 1) "gtg" else if (w <= 0) "global" else "blend")
     }
     seen shouldBe Set("gtg", "global", "blend")
+  }
+
+  test("live-map/coarse-layer-visible: the global layer is drawn in its native blocks, not smoothed") {
+    val coarse =
+      EdrLayer(35000, ByteBuffer.wrap(Array.tabulate(GlobalGrid.nx * GlobalGrid.ny)(i => (i % 251).toByte)))
+    val global = EdrFrame(FrameKind.Global, Instant.EPOCH, Instant.EPOCH, SortedMap(35000 -> coarse))
+    val (z, x, y) = (9, 300, 200) // over Europe, far outside GTG: a pixel is much finer than a 0.25 degree cell
+    val image = pixels(renderer.render(frame, Some(global), 35000, z, x, y))
+    val worldPx = 256.0 * (1 << z)
+    for {
+      py <- 0 until 256 by 5
+      px <- 0 until 256 by 5
+    } {
+      val lat = toDegrees(atan(sinh(Pi * (1 - 2 * (y * 256 + py + 0.5) / worldPx))))
+      val lon = (x * 256 + px + 0.5) / worldPx * 360.0 - 180.0
+      image(py)(px) shouldBe renderer.colour(coarse.edrAtIndex(GlobalGrid.nearestIndex(lat, lon)))
+    }
   }
 
   test("with a global layer, tiles anywhere in the world have data") {

@@ -15,7 +15,7 @@ import java.nio.file.{Files, Path, Paths}
 import java.time.temporal.ChronoUnit
 import java.time.{Duration, Instant}
 import java.util.Comparator
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.{AtomicBoolean, AtomicReference}
 import scala.collection.immutable.SortedMap
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
@@ -78,7 +78,10 @@ final class TurbulenceDataUpdater(
   store: TurbulenceStore,
   dataDir: Path = TurbulenceDataUpdater.defaultDataDir,
   forecastRefreshEvery: Duration = Duration.ofHours(3),
-  onNewFrames: Seq[EdrFrame] => Unit = _ => ()
+  onNewFrames: Seq[EdrFrame] => Unit = _ => (),
+  feeds: TurbulenceFeeds = TurbulenceFeeds.Noaa,
+  globalLayerSwitch: Option[String] = sys.env.get("TURBOL_GLOBAL_LAYER"),
+  intervals: PollIntervals = PollIntervals()
 ) extends BackgroundJob
     with BackendLogging {
   import TurbulenceDataUpdater.*
@@ -104,18 +107,18 @@ final class TurbulenceDataUpdater(
   override def run(): IO[Unit] =
     IO.blocking(loadCached()) >> Deferred[IO, Unit].flatMap { nowcastChecked =>
       IO.both(
-        poll("nowcast", 1.minute)(refreshNowcast(), after = nowcastChecked.complete(()).void),
+        poll("nowcast", intervals.nowcast)(refreshNowcast(), after = nowcastChecked.complete(()).void),
         IO.race(nowcastChecked.get, IO.sleep(nowcastHeadStart)) >>
-          IO.both(poll("forecast", 3.minutes)(refreshForecast()), globalLoop)
+          IO.both(poll("forecast", intervals.forecast)(refreshForecast()), globalLoop)
       ).void
     }
 
   // TURBOL_GLOBAL_LAYER=off skips GFS downloads (e.g. on a small instance); "global" still counts as loaded so Flight
   // Packs don't wait for it.
-  private val globalEnabled: Boolean = !sys.env.get("TURBOL_GLOBAL_LAYER").contains("off")
+  private val globalEnabled: Boolean = !globalLayerSwitch.contains("off")
 
   private def globalLoop: IO[Nothing] =
-    if (globalEnabled) poll("global", 10.minutes)(refreshGlobal())
+    if (globalEnabled) poll("global", intervals.global)(refreshGlobal())
     else IO(log.info("Global turbulence layer disabled by TURBOL_GLOBAL_LAYER=off")) >> IO(store.loaded("global")) >>
       IO.never
 
@@ -129,6 +132,11 @@ final class TurbulenceDataUpdater(
     ) >> IO(store.loaded(name)) >> after >> IO.sleep(every)).foreverM
 
   private val cacheLoaded = AtomicBoolean(false)
+
+  // The newest GTG and GFS cycles held in full. A first run serves a cycle while it is still arriving, so what the store
+  // holds says nothing about whether it is all there: a download cut off part way is taken up again until it is.
+  private val completeForecast = AtomicReference(Option.empty[Instant])
+  private val completeGlobal = AtomicReference(Option.empty[Instant])
 
   /**
    * Load the newest complete nowcast and forecast left on disk by a previous run (or handed over by it), once: the
@@ -153,16 +161,18 @@ final class TurbulenceDataUpdater(
         val issued = Instant.ofEpochSecond(dir.getFileName.toString.toLong)
         val frames = loadForecastHours(dir, issued)
         store.setForecast(frames)
+        completeForecast.set(Some(issued))
         Try(onNewFrames(frames)): Unit
         log.info("Loaded cached GTG forecast", safe("issued", issued))
       }
     subdirs(globalDir)
-      .filter(d => Files.exists(d.resolve(completeMarker)))
+      .filter(d => globalEnabled && Files.exists(d.resolve(completeMarker)))
       .maxByOption(_.getFileName.toString.toLong)
       .foreach { dir =>
         val issued = Instant.ofEpochSecond(dir.getFileName.toString.toLong)
         val frames = loadHours(dir, issued, FrameKind.Global)
         store.setGlobal(frames, wafsIssued(dir))
+        completeGlobal.set(Some(issued))
         log.info("Loaded cached global turbulence layer", safe("issued", issued), safe("frames", frames.size))
       }
   }
@@ -192,7 +202,7 @@ final class TurbulenceDataUpdater(
 
   def refreshNowcast(): Unit = {
     val currentValid = store.current.nowcast.map(_.validTime)
-    val candidates = NomadsClient.latestGtgnFiles().filter(f => currentValid.forall(f.validTime.isAfter))
+    val candidates = feeds.gtgnFiles().filter(f => currentValid.forall(f.validTime.isAfter))
     // The newest file can still be uploading; fall back to the next one if it doesn't decode completely.
     candidates.iterator.map(file => Try(fetchNowcast(file)).toOption).collectFirst { case Some(frame) =>
       store.setNowcast(frame)
@@ -209,7 +219,7 @@ final class TurbulenceDataUpdater(
     Files.createDirectories(nowcastDir)
     val tmp = Files.createTempFile(nowcastDir, "gtgn", ".grib2")
     try {
-      Http.download(file.url, tmp): Unit
+      feeds.downloadGtgn(file, tmp)
       val layers = decoding.synchronized(GribDecoder.decodeToLayers(tmp, dir))
       if (layers.size < 51) {
         deleteRecursively(dir)
@@ -225,20 +235,25 @@ final class TurbulenceDataUpdater(
   }
 
   def refreshForecast(): Unit = {
-    val current = store.current.forecastIssued
-    NomadsClient.latestCompleteGtgCycle().foreach { cycle =>
-      val stale = current.forall(issued => !cycle.initTime.isBefore(issued.plus(forecastRefreshEvery)))
+    val complete = completeForecast.get()
+    feeds.gtgCycle().foreach { cycle =>
+      val stale = complete.forall(issued => !cycle.initTime.isBefore(issued.plus(forecastRefreshEvery)))
       if (stale) {
         log.info("Fetching GTG forecast cycle", safe("init", cycle.initTime))
         val cycleDir = forecastDir.resolve(cycle.initTime.getEpochSecond.toString)
         val frames = forecastHours.map { hour =>
-          val frame = fetchForecastHour(cycle, hour, cycleDir)
-          // First run: publish hour by hour so analysis works before the whole cycle is in.
-          if (current.isEmpty) store.setForecast(store.current.forecast.filter(_.issued == cycle.initTime) :+ frame)
-          frame
+          // An hour already served from a cut-off attempt at this cycle is kept: its files are mapped, don't rewrite.
+          served(store.current.forecast, cycle.initTime, hour).getOrElse {
+            val frame = fetchForecastHour(cycle, hour, cycleDir)
+            // First run: publish hour by hour so analysis works before the whole cycle is in.
+            if (complete.isEmpty && store.current.forecast.forall(_.issued == cycle.initTime))
+              store.setForecast(store.current.forecast :+ frame)
+            frame
+          }
         }.toVector
         Files.writeString(cycleDir.resolve(completeMarker), cycle.gribUrl(0)): Unit
         store.setForecast(frames)
+        completeForecast.set(Some(cycle.initTime))
         Try(onNewFrames(frames)): Unit
         log.info("Updated GTG forecast", safe("init", cycle.initTime), safe("hours", frames.size))
         subdirs(forecastDir).filterNot(_ == cycleDir).foreach(deleteRecursively)
@@ -246,12 +261,15 @@ final class TurbulenceDataUpdater(
     }
   }
 
+  private def served(frames: Vector[EdrFrame], issued: Instant, hour: Int): Option[EdrFrame] =
+    frames.find(f => f.issued == issued && f.validTime == issued.plus(hour.toLong, ChronoUnit.HOURS))
+
   private def fetchForecastHour(cycle: GtgCycle, hour: Int, cycleDir: Path): EdrFrame = {
     val hourDir = cycleDir.resolve(f"f$hour%02d")
     Files.createDirectories(cycleDir)
     val tmp = Files.createTempFile(cycleDir, "gtg", ".grib2")
     try {
-      val messages = NomadsClient.fetchGtgLevels(cycle, hour, forecastLevelsFt, tmp)
+      val messages = feeds.fetchGtgLevels(cycle, hour, forecastLevelsFt, tmp)
       val layers = decoding.synchronized(GribDecoder.decodeToLayers(tmp, hourDir, forecastLevelsFt))
       require(layers.size == forecastLevelsFt.size, s"F$hour: got ${layers.size} of ${forecastLevelsFt.size} levels")
       log.info("Fetched GTG forecast hour", safe("hour", hour), safe("messages", messages))
@@ -263,20 +281,25 @@ final class TurbulenceDataUpdater(
 
   /** Fetch a new GFS cycle for the global layer once one is complete, replacing the previous cycle. */
   def refreshGlobal(): Unit = {
-    val current = store.current.globalIssued
-    NomadsClient.latestCompleteGfsCycle(globalForecastHours.last).foreach { cycle =>
-      if (current.forall(_.isBefore(cycle.initTime))) {
+    val complete = completeGlobal.get()
+    feeds.gfsCycle(globalForecastHours.last).foreach { cycle =>
+      if (complete.forall(_.isBefore(cycle.initTime))) {
         log.info("Fetching GFS cycle for the global turbulence layer", safe("init", cycle.initTime))
         val cycleDir = globalDir.resolve(cycle.initTime.getEpochSecond.toString)
         val frames = globalForecastHours.map { hour =>
-          if (current.nonEmpty && hour != globalForecastHours.head) Thread.sleep(globalPauseBetweenHours.toMillis)
-          val frame = fetchGlobalHour(cycle, hour, cycleDir)
-          // First run: publish hour by hour so the map fills in before the whole cycle is in.
-          if (current.isEmpty) store.setGlobal(store.current.global :+ frame, wafsIssued(cycleDir))
-          frame
+          served(store.current.global, cycle.initTime, hour).getOrElse {
+            if (complete.nonEmpty && hour != globalForecastHours.head)
+              Thread.sleep(globalPauseBetweenHours.toMillis)
+            val frame = fetchGlobalHour(cycle, hour, cycleDir)
+            // First run: publish hour by hour so the map fills in before the whole cycle is in.
+            if (complete.isEmpty && store.current.global.forall(_.issued == cycle.initTime))
+              store.setGlobal(store.current.global :+ frame, wafsIssued(cycleDir))
+            frame
+          }
         }.toVector
         Files.writeString(cycleDir.resolve(completeMarker), cycle.dir): Unit
         store.setGlobal(frames, wafsIssued(cycleDir))
+        completeGlobal.set(Some(cycle.initTime))
         Try(onNewFrames(frames)): Unit
         log.info("Updated global turbulence layer", safe("init", cycle.initTime), safe("frames", frames.size))
         subdirs(globalDir).filterNot(_ == cycleDir).foreach(deleteRecursively)
@@ -289,13 +312,15 @@ final class TurbulenceDataUpdater(
     Files.createDirectories(cycleDir)
     val tmp = Files.createTempFile(cycleDir, "gfs", ".grib2")
     try {
-      NomadsClient.fetchGfsHour(cycle, hour, GfsTurbulence.pressureLevelsHpa, tmp): Unit
+      feeds.fetchGfsHour(cycle, hour, tmp)
       val valid = cycle.initTime.plus(hour.toLong, ChronoUnit.HOURS)
       // WAFS from AWC is blended in where available; without it the hour is GFS-only rather than missing.
-      val (wafs, layers) = decoding.synchronized {
-        val throttle = new Throttle(globalCpuDuty)
-        val wafs = Try(Wafs.fetch(valid, cycle.initTime, throttle)).toOption.flatten
-        (wafs, GfsTurbulence.decodeToLayers(tmp, hourDir, wafs.map(_._2), throttle))
+      val throttle = new Throttle(globalCpuDuty)
+      // The images download outside the decode lock: a slow AWC must not hold up the next nowcast.
+      val wafs = Try(feeds.wafs(valid, cycle.initTime, throttle, decoding)).toOption.flatten
+      val layers = decoding.synchronized {
+        throttle.restart()
+        feeds.decodeGfs(tmp, hourDir, wafs.map(_._2), throttle)
       }
       wafs.foreach { case (wafsCycle, _) =>
         Files.writeString(hourDir.resolve(wafsMarker), wafsCycle.getEpochSecond.toString): Unit

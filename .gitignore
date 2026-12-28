@@ -41,3 +41,7 @@ poetry.lock
 
 # turbulence data cache (TURBOL_DATA_DIR)
 /var/data/
+
+# native test reports read by the Specify gate (regenerate with scripts/test-reports.sh)
+/reports/
+_apalache-out/

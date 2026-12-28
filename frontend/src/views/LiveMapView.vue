@@ -800,6 +800,8 @@ function drawTracked() {
 
 function startTracked() {
   window.clearInterval(trackedTimer)
+  // A page opened in a background tab polls nothing until it's looked at (the pageActive watcher then starts this).
+  if (!pageActive.value) return
   trackedTimer = window.setInterval(refreshTracked, 15000)
 }
 

@@ -43,7 +43,8 @@ final class BackgroundJobsModule(val storageModule: StorageModule, val servicesM
         val id = TurbulenceEndpoint.frameId(f, data)
         servicesModule.tileRenderer
           .prewarm(f, data.globalNear(f.validTime), save = (z, x, y, png) => TileFiles.write(id, 35000, z, x, y, png))
-        if (nowcast.exists(_.id == f.id)) TileFiles.pointLatest(id)
+        if (nowcast.exists(_.id == f.id))
+          TileFiles.pointLatest(id, TurbulenceEndpoint.isCurrentNowcast(store, id))
       }
     }
   )

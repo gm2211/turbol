@@ -23,10 +23,10 @@ against PIREPs) give the same category frequencies on both layers.
 """
 import json
 import sys
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from pyproj import Proj  # before eccodes, see gtgn_common
+from pyproj import Proj  # noqa: F401 - must load before eccodes, see gtgn_common
+
 import eccodes
 import numpy as np
 
@@ -203,7 +203,7 @@ def load(tag):
 def edr_tables(tags, index="ti1"):
     """Per target level: (index quantiles, GTG EDR quantiles) at KNOTS over all `tags` pooled (quantile mapping)."""
     tables = []
-    for n, ft in enumerate(TARGET_FT):
+    for n, _ft in enumerate(TARGET_FT):
         xs, ys = [], []
         for tag in tags:
             _, _, idx, gtg = load(tag)

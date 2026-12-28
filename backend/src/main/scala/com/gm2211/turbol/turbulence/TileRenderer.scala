@@ -51,7 +51,7 @@ final class TileRenderer {
 
   private[turbulence] def colour(edr: Double): Int =
     if (edr.isNaN) transparent
-    else if (edr < thresholds.light) argb(0.02 + 0.12 * (edr / thresholds.light), 34, 197, 94) // smooth: faint green
+    else if (edr < thresholds.light) argb(0.02 + 0.12 * (edr / thresholds.light), 22, 163, 74) // smooth: faint green
     else if (edr < thresholds.moderate) light
     else if (edr < thresholds.severe) moderate
     else if (edr < thresholds.extreme) severe

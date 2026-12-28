@@ -1,0 +1,5 @@
+# ast-grep project rules (structural properties from openspec/specs). Run: ast-grep scan && ast-grep test
+ruleDirs:
+  - lint/rules
+testConfigs:
+  - testDir: lint/rule-tests

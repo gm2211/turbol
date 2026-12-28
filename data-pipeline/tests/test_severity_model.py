@@ -29,27 +29,27 @@ def study():
     return sm.run(synth(), n_boot=20)
 
 
-def test_arrays_skip_missing_and_sorted():
+def test_categories__pirep_severity_research_model__arrays_skip_missing_and_sorted():
     a = sm.build_arrays(synth()["obs"], "nowcast")
     assert len(a["t"]) == 899
     assert np.all(np.diff(a["t"]) >= 0)
 
 
-def test_blocked_folds_never_leak_neighbours():
+def test_categories__pirep_severity_research_model__blocked_folds_never_leak_neighbours():
     t = np.sort(np.random.default_rng(1).integers(0, 10 * 3600, 400)).astype(float)
     for tr, te in sm.blocked_folds(t, 5):
         assert not (set(tr) & set(te))
         assert np.all((t[tr] < t[te].min() - sm.GAP_S) | (t[tr] > t[te].max() + sm.GAP_S))
 
 
-def test_holdout_is_time_ordered():
+def test_categories__pirep_severity_research_model__holdout_is_time_ordered():
     a = sm.build_arrays(synth()["obs"], "nowcast")
     r = sm.holdout_run(a, n_boot=5)
     assert r["train"]["n"] + r["test"]["n"] <= len(a["t"])
     assert 0.2 < r["test"]["n"] / len(a["t"]) < 0.35
 
 
-def test_tables_contract(study):
+def test_categories__pirep_severity_research_model__tables_contract(study):
     _, out = study
     import json
     doc = json.loads(out["models/edr_remap.json"])
@@ -66,7 +66,7 @@ def test_tables_contract(study):
             assert row[-1] == pytest.approx(1.27, abs=1e-3)  # identity far above the data
 
 
-def test_identity_above_blend_end(study):
+def test_categories__pirep_severity_research_model__identity_above_blend_end(study):
     _, out = study
     import json
     row = json.loads(out["models/edr_remap.json"])["tables"]["nowcast"][8]
@@ -75,14 +75,14 @@ def test_identity_above_blend_end(study):
         assert row[k] == pytest.approx(k * sm.EDR_STEP, abs=1e-3)
 
 
-def test_remap_reproduces_anchor_categories():
+def test_categories__pirep_severity_research_model__remap_reproduces_anchor_categories():
     """Expected level 2 must land between the Moderate and Severe thresholds."""
     v = np.interp([0.0, 0.4, 1.0, 2.0, 3.0, 4.0], sm.ANCHOR_S, sm.ANCHOR_EDR)
     assert v[1] < 0.12 <= 0.12 <= np.interp(0.5, sm.ANCHOR_S, sm.ANCHOR_EDR)
     assert 0.14 <= v[3] < 0.44
 
 
-def test_results_have_intervals(study):
+def test_categories__pirep_severity_research_model__results_have_intervals(study):
     res, out = study
     m = res["nowcast"]["holdout"]["models"]
     assert {"thresholds_current", "thresholds_refit", "volume", "rich"} <= set(m)

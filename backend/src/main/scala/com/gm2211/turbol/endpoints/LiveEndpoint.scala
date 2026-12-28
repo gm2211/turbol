@@ -158,7 +158,7 @@ final class LiveEndpoint(store: TurbulenceStore, traffic: LiveTrafficService) ex
   private val cellJsonCache: Cache[(LiveTrafficService.Cell, Instant, String), Vector[Entry]] =
     CacheBuilder.newBuilder().maximumSize(500).build()
 
-  private def cellEntries(c: CellSnapshot, nowcastId: String): Vector[Entry] =
+  private[endpoints] def cellEntries(c: CellSnapshot, nowcastId: String): Vector[Entry] =
     cellJsonCache.get(
       (c.cell, c.fetchedAt, nowcastId),
       () =>

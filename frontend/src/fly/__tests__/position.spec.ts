@@ -30,7 +30,7 @@ const flight: SavedFlight = {
 const scheduledTakeoff = departure + taxiOutMinutes * minute
 
 describe('position from the schedule', () => {
-  it('is at the gate until the scheduled takeoff, then flies the planned profile', () => {
+  it('offline-flight/position-keeps-updating-offline: is at the gate until the scheduled takeoff, then flies the planned profile', () => {
     const before = estimate(flight, scheduledTakeoff - 10 * minute)
     expect(before.phase).toBe('gate')
     expect(before.takeoff).toBe(scheduledTakeoff)
@@ -57,7 +57,7 @@ describe('position from the schedule', () => {
     expect(after.lon).toBeCloseTo(lax.lon, 9)
   })
 
-  it('counts from the takeoff the passenger tapped, without the schedule slack', () => {
+  it('offline-flight/position-keeps-updating-offline: counts from the takeoff the passenger tapped, without the schedule slack', () => {
     const tapped = { ...flight, takeoff: { time: departure + 40 * minute, source: 'tap' as const } }
     const e = estimate(tapped, departure + 70 * minute)
     expect([e.basis, e.phase]).toEqual(['tap', 'air'])
@@ -65,7 +65,7 @@ describe('position from the schedule', () => {
     expect(e.uncertaintyMinutes).toBeCloseTo(6.6, 9)
   })
 
-  it('inverts the profile: the distance flown after so many minutes', () => {
+  it('offline-flight/position-keeps-updating-offline: inverts the profile: the distance flown after so many minutes', () => {
     const profile = flightProfile(flight)
     for (const m of [0.5, 5, 17, 60, 200, 300])
       expect(profile.minutesAt(kmAtMinutes(profile, m))).toBeCloseTo(m, 6)
@@ -78,7 +78,7 @@ describe('position from GPS', () => {
   const overOhio = { time: departure + 90 * minute, lat: 40.2, lon: -84.0, speedMps: 230 }
   const onTheRunway = { time: departure + 25 * minute, lat: 40.64, lon: -73.79, speedMps: 70 }
 
-  it('keeps fixes at flying speed near the route, and times the takeoff from one near the origin', () => {
+  it('offline-flight/position-keeps-updating-offline: keeps fixes at flying speed near the route, and times the takeoff from one near the origin', () => {
     expect(withFix(flight, { ...overOhio, speedMps: 8 })).toBeUndefined()
     // Faster than any airliner, or vague enough to be Wi-Fi positioning: a bad fix.
     expect(withFix(flight, { ...overOhio, speedMps: 900 })).toBeUndefined()
@@ -104,7 +104,7 @@ describe('position from GPS', () => {
     expect(onTheRunway.time - runway.takeoff!.time).toBeLessThan(0.2 * minute)
   })
 
-  it('carries a cruise fix on at its ground speed, nearly exact while the fix is fresh', () => {
+  it('offline-flight/position-keeps-updating-offline: carries a cruise fix on at its ground speed, nearly exact while the fix is fresh', () => {
     const f = withFix(flight, overOhio)!
     const e = estimate(f, overOhio.time + 10 * minute)
     expect(e.basis).toBe('gps')
@@ -121,7 +121,7 @@ describe('position from GPS', () => {
     expect(e.planStart).toBeCloseTo(overOhio.time - profile.minutesAt(flown) * minute, 3)
   })
 
-  it('lets a tailwind shorten the rest of the flight, descent included', () => {
+  it('offline-flight/position-keeps-updating-offline: lets a tailwind shorten the rest of the flight, descent included', () => {
     const fast = { ...overOhio, speedMps: 280 }
     const f = withFix(flight, fast)!
     const profile = flightProfile(f)
@@ -143,7 +143,7 @@ describe('position from GPS', () => {
     expect(estimate(f, e.landing + minute).phase).toBe('landed')
   })
 
-  it('flies the plan from a GPS takeoff when GPS is lost after the takeoff run', () => {
+  it('offline-flight/position-keeps-updating-offline: flies the plan from a GPS takeoff when GPS is lost after the takeoff run', () => {
     const f = withFix(flight, onTheRunway)!
     const profile = flightProfile(f)
     const e = estimate(f, onTheRunway.time + 60 * minute)
