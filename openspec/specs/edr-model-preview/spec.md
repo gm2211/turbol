@@ -32,7 +32,6 @@ Legacy id: `edr-model-preview-redraws-everything`
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala
-- Formal: none (a per-value table remap applied where frames are loaded; arithmetic and data flow, covered by tests)
 - Verify: test edr-model-preview/edr-model-preview-redraws-everything:
 
 ### Requirement: Edr model preview off by default
@@ -50,7 +49,6 @@ Legacy id: `edr-model-preview-off-by-default`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala
-- Formal: none (a start-up configuration flag)
 - Verify: test edr-model-preview/edr-model-preview-off-by-default:
 
 ### Requirement: Edr model preview fails fast
@@ -69,7 +67,6 @@ Legacy id: `edr-model-preview-fails-fast`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrModelTest.scala
-- Formal: none (one-time input validation at start-up)
 - Verify: test edr-model-preview/edr-model-preview-fails-fast:
 
 ### Requirement: Edr model preview caches never mix
@@ -85,6 +82,7 @@ to redraw the edr volumes (maybe we need another model) and preview those locall
 
 Legacy id: `edr-model-preview-caches-never-mix`
 
+- Invariant: yes
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/EdrModel.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/EdrFrame.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
@@ -106,7 +104,6 @@ Legacy id: `edr-model-preview-status`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
-- Formal: none (a read-only status field)
 - Verify: test edr-model-preview/edr-model-preview-status:
 
 ### Requirement: Edr model preview local run
@@ -124,5 +121,4 @@ Legacy id: `edr-model-preview-local-run`
 - Implementation: dev/run-backend.sh
 - Implementation: dev/README.md
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/EdrPreviewTest.scala
-- Formal: none (a launch script passing an environment variable through)
 - Verify: test edr-model-preview/edr-model-preview-local-run:

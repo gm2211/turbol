@@ -26,7 +26,6 @@ Legacy id: `egress-budget`
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/PackEndpointTest.scala
 - Test-source: frontend/src/__tests__/deployment.spec.ts
-- Formal: none (static response headers per URL)
 - Verify: test deployment/egress-budget:
 
 ### Requirement: Run locally
@@ -38,7 +37,6 @@ Legacy id: `run-locally`
 - Implementation: run.sh
 - Implementation: dev/run-backend.sh
 - Test-source: frontend/src/__tests__/deployment.spec.ts
-- Formal: none (a linear start script)
 - Verify: test deployment/run-locally:
 
 ### Requirement: Render free plan
@@ -51,7 +49,6 @@ Legacy id: `render-free-plan`
 - Implementation: render.yaml
 - Implementation: Dockerfile
 - Test-source: backend/src/test/scala/com/gm2211/turbol/DeploymentTest.scala
-- Formal: none (deployment configuration and a memory limit)
 - Verify: test deployment/render-free-plan:
 
 ### Requirement: Keep awake on render
@@ -62,7 +59,6 @@ Legacy id: `keep-awake-on-render`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/background/KeepAwake.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/background/KeepAwakeTest.scala
-- Formal: none (a single timer loop)
 - Verify: test deployment/keep-awake-on-render:
 
 ### Requirement: Ci disabled
@@ -77,7 +73,6 @@ Legacy id: `ci-disabled`
 - Implementation: .github/workflows/scala.yml
 - Implementation: .github/workflows/specify.yml
 - Test-source: backend/src/test/scala/com/gm2211/turbol/DeploymentTest.scala
-- Formal: none (static workflow configuration)
 - Verify: test deployment/ci-disabled:
 
 ### Requirement: Every view load time
@@ -108,7 +103,6 @@ Legacy id: `static-files-off-jvm`
 - Implementation: deployment/render/entrypoint.sh
 - Implementation: Dockerfile
 - Test-source: frontend/src/__tests__/deployment.spec.ts
-- Formal: none (static proxy configuration)
 - Verify: test deployment/static-files-off-jvm:
 
 ### Requirement: Map tiles off jvm
@@ -119,6 +113,7 @@ the backend.
 
 Legacy id: `map-tiles-off-jvm`
 
+- Invariant: yes
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TileFiles.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/modules/BackgroundJobsModule.scala

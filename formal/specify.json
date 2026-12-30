@@ -7,7 +7,7 @@
     "allowCoverageRegression": false,
     "waiver": {
       "reason": "AEL 0.3.0 parses Rust, C, TypeScript, Go and Python only. The Scala backend, Vue single-file components and shell scripts are outside it; their boundaries are reviewed in code review, Scala style and project rules run through Scalafix and ast-grep, Vue through ESLint (scripts/lint.sh).",
-      "reviewedBy": "specify-converge agent for gm2211 (owner review in the adoption PR)"
+      "reviewedBy": "pending: gm2211"
     }
   },
   "policy": "warn",

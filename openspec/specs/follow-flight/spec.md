@@ -26,7 +26,6 @@ Legacy id: `follow-on-live-map`
 - Implementation: frontend/src/components/layout/navRoutes.ts
 - Test-source: frontend/src/views/__tests__/followMap.spec.ts
 - Test-source: frontend/src/router/__tests__/followLinks.spec.ts
-- Formal: none (UI wiring between controls and the URL; covered by page and router tests)
 - Verify: test follow-flight/follow-on-live-map:
 
 ### Requirement: Follow strip
@@ -46,7 +45,6 @@ Legacy id: `follow-strip`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/components/turbulence/__tests__/followStrip.spec.ts
 - Test-source: frontend/src/views/__tests__/followMap.spec.ts
-- Formal: none (the strip displays one update; covered by component tests)
 - Verify: test follow-flight/follow-strip:
 
 ### Requirement: Follow map ribbon
@@ -59,7 +57,6 @@ Legacy id: `follow-map-ribbon`
 
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/followMap.spec.ts
-- Formal: none (drawing one update on the map; covered by page tests)
 - Verify: test follow-flight/follow-map-ribbon:
 
 ### Requirement: Follow updates every ten seconds
@@ -98,7 +95,6 @@ Legacy id: `next-hour-headline`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala
-- Formal: none (a case analysis over the next hour of points; covered by unit tests)
 - Verify: test follow-flight/next-hour-headline:
 
 ### Requirement: Route only if heading there
@@ -112,7 +108,6 @@ Legacy id: `route-only-if-heading-there`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/live/LiveTrafficClient.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala
-- Formal: none (a geometric predicate; covered by unit tests)
 - Verify: test follow-flight/route-only-if-heading-there:
 
 ### Requirement: No data outside coverage
@@ -125,7 +120,6 @@ Legacy id: `no-data-outside-coverage`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/live/LiveFlightTracker.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala
-- Formal: none (a case analysis on missing data; covered by unit tests)
 - Verify: test follow-flight/no-data-outside-coverage:
 
 ### Requirement: Follow first update from cache
@@ -163,5 +157,4 @@ Legacy id: `follow-updates-delivered-promptly`
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveFlightTrackerTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/LiveStreamTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficFallbackTest.scala
-- Formal: none (wall-clock waits, HTTP headers and a rate limit; covered by timed tests)
 - Verify: test follow-flight/follow-updates-delivered-promptly:

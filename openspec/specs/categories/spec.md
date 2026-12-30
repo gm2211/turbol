@@ -20,7 +20,6 @@ Legacy id: `medium-thresholds-calibrated`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceCategory.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala
-- Formal: none (constant thresholds, checked at their boundaries)
 - Verify: test categories/medium-thresholds-calibrated:
 
 ### Requirement: Class specific thresholds
@@ -38,7 +37,6 @@ Legacy id: `class-specific-thresholds`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/AircraftResponseTest.scala
-- Formal: none (a constant factor per class)
 - Verify: test categories/class-specific-thresholds:
 
 ### Requirement: Wing loading response
@@ -64,7 +62,6 @@ Legacy id: `wing-loading-response`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/AircraftResponse.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/AircraftResponseTest.scala
-- Formal: none (a physics formula and table lookup, with no state)
 - Verify: test categories/wing-loading-response:
 
 ### Requirement: Aircraft class from adsb
@@ -77,7 +74,6 @@ Legacy id: `aircraft-class-from-adsb`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceCategory.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala
-- Formal: none (a pure classification of two strings)
 - Verify: test categories/aircraft-class-from-adsb:
 
 ### Requirement: Consistent category colours
@@ -96,7 +92,6 @@ Legacy id: `consistent-category-colours`
 - Implementation: frontend/src/api/turbulence.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/CategoriesTest.scala
 - Test-source: frontend/src/components/turbulence/__tests__/categoryColours.spec.ts
-- Formal: none (a static colour table)
 - Verify: test categories/consistent-category-colours:
 
 ### Requirement: Daily pirep calibration samples
@@ -114,7 +109,6 @@ Legacy id: `daily-pirep-calibration-samples`
 - Implementation: data-pipeline/modal_collect.py
 - Implementation: data-pipeline/calibrate.py
 - Test-source: data-pipeline/tests/test_calibration_job.py
-- Formal: none (a cron schedule and a de-duplicating file merge run by one job)
 - Verify: test test_categories__daily_pirep_calibration_samples__
 
 ### Requirement: Pirep severity research model
@@ -139,5 +133,4 @@ Legacy id: `pirep-severity-research-model`
 - Implementation: data-pipeline/modal_train.py
 - Test-source: data-pipeline/tests/test_severity_model.py
 - Test-source: data-pipeline/tests/test_calibration_job.py
-- Formal: none (statistical model training and evaluation)
 - Verify: test test_categories__pirep_severity_research_model__

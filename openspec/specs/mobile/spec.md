@@ -16,7 +16,6 @@ Legacy id: `auto-detect`
 
 - Implementation: frontend/src/util/useMobile.ts
 - Test-source: frontend/src/util/__tests__/useMobile.spec.ts
-- Formal: none (one media query; covered by tests that evaluate it)
 - Verify: test mobile/auto-detect:
 
 ### Requirement: Bottom tab bar
@@ -30,7 +29,6 @@ Legacy id: `bottom-tab-bar`
 - Implementation: frontend/src/components/layout/AppBar.vue
 - Implementation: frontend/src/App.vue
 - Test-source: frontend/src/views/__tests__/templates.spec.ts
-- Formal: none (conditional rendering; covered by tests)
 - Verify: test mobile/bottom-tab-bar:
 
 ### Requirement: Safe areas
