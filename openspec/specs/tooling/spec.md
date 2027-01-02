@@ -32,5 +32,4 @@ decision card, 2026-12-26)
 - Implementation: frontend/eslint.config.ts
 - Test-source: frontend/src/__tests__/tooling.spec.ts
 - Test-source: frontend/src/__tests__/lintRules.spec.ts
-- Formal: none (a linear script pipeline; covered by tests that run the real scripts)
 - Verify: test tooling/checks-run-before-push:

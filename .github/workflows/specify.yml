@@ -11,12 +11,12 @@ jobs:
     # notes (refs/notes/specify-gate); the job that runs the gate keeps a read-only token.
     permissions:
       contents: write
-    uses: gm2211/specify/.github/workflows/formal.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/formal.yml@v0.16.0
     with:
-      specify-ref: v0.15.3
+      specify-ref: v0.16.0
   comment:
     needs: formal
     if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       pull-requests: write
-    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.15.3
+    uses: gm2211/specify/.github/workflows/gate-comment.yml@v0.16.0

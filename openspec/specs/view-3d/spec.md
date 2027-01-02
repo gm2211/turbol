@@ -21,7 +21,6 @@ Legacy id: `volume-voxels`
 - Test-source: frontend/src/components/turbulence/__tests__/volumeBuild.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (pure data transformation)
 - Verify: test view-3d/volume-voxels:
 
 ### Requirement: True heights
@@ -38,7 +37,6 @@ Legacy id: `true-heights`
 
 - Implementation: frontend/src/components/turbulence/scene3d.ts
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (arithmetic on one projection factor)
 - Verify: test view-3d/true-heights:
 
 ### Requirement: Level under pointer
@@ -55,7 +53,6 @@ Legacy id: `level-under-pointer`
 - Implementation: frontend/src/components/turbulence/columns.ts
 - Test-source: frontend/src/components/turbulence/__tests__/volumeProfile.spec.ts
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (pure lookup and formatting)
 - Verify: test view-3d/level-under-pointer:
 
 ### Requirement: All levels
@@ -70,7 +67,6 @@ Legacy id: `all-levels`
 - Implementation: frontend/src/components/turbulence/columns.ts
 - Implementation: frontend/src/components/turbulence/AltitudeRail.vue
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (pure filter over levels)
 - Verify: test view-3d/all-levels:
 
 ### Requirement: Loads on demand
@@ -83,7 +79,6 @@ Legacy id: `loads-on-demand`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/util/network.ts
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (property of the static import graph)
 - Verify: test view-3d/loads-on-demand:
 
 ### Requirement: Loads without freezing
@@ -99,7 +94,6 @@ Legacy id: `loads-without-freezing`
 - Implementation: frontend/src/components/turbulence/volumeWorker.ts
 - Implementation: frontend/src/components/turbulence/Map3D.vue
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (one worker posting an ordered stream to one reader, no interleaving to explore)
 - Verify: test view-3d/loads-without-freezing:
 
 ### Requirement: No separate page
@@ -114,7 +108,6 @@ Legacy id: `no-separate-page`
 
 - Implementation: frontend/src/router/index.ts
 - Test-source: frontend/src/__tests__/opensOffline.spec.ts
-- Formal: none (static route table)
 - Verify: test view-3d/no-separate-page:
 
 ### Requirement: Operable in 3s
@@ -159,7 +152,6 @@ Legacy id: `flight-corridor`
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteCorridorTest.scala
 - Test-source: frontend/src/components/turbulence/__tests__/corridor.spec.ts
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (pure sampling and classification)
 - Verify: test view-3d/flight-corridor:
 
 ### Requirement: Flight what if
@@ -183,7 +175,6 @@ Legacy id: `flight-what-if`
 - Implementation: frontend/src/api/flights.ts
 - Test-source: frontend/src/components/turbulence/__tests__/corridor.spec.ts
 - Test-source: frontend/src/components/turbulence/__tests__/view3d.spec.ts
-- Formal: none (pure path and minute calculations)
 - Verify: test view-3d/flight-what-if:
 
 ### Requirement: Flight projections

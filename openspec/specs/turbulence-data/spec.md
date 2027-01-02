@@ -19,6 +19,7 @@ being uploaded that does not decode completely is skipped in favour of the previ
 
 Legacy id: `nowcast-picked-up-quickly`
 
+- Invariant: yes
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceFeeds.scala
@@ -42,7 +43,6 @@ Legacy id: `forecast-fetches-only-needed-levels`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
-- Formal: none (which messages and levels are requested is a fixed computation on the index file, with no state or interleaving to model)
 - Verify: test turbulence-data/forecast-fetches-only-needed-levels:
 
 ### Requirement: Forecast usable while loading
@@ -85,7 +85,6 @@ Legacy id: `nowcast-blended-into-first-hour`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceTest.scala
-- Formal: none (an interpolation arithmetic rule, checked at sample times by tests)
 - Verify: test turbulence-data/nowcast-blended-into-first-hour:
 
 ### Requirement: Status lists loaded frames
@@ -98,7 +97,6 @@ Legacy id: `status-lists-loaded-frames`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
-- Formal: none (a read-only rendering of the loaded frames, with no transitions)
 - Verify: test turbulence-data/status-lists-loaded-frames:
 
 ### Requirement: Outside coverage is no data
@@ -117,7 +115,6 @@ Legacy id: `outside-coverage-is-no-data`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
-- Formal: none (a pure lookup rule over the loaded grids)
 - Verify: test turbulence-data/outside-coverage-is-no-data:
 
 ### Requirement: Global layer outside gtg
@@ -137,7 +134,6 @@ Legacy id: `global-layer-outside-gtg`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceStore.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala
-- Formal: none (grid geometry and interpolation arithmetic)
 - Verify: test turbulence-data/global-layer-outside-gtg:
 
 ### Requirement: Global layer matches gtg
@@ -157,7 +153,6 @@ Legacy id: `global-layer-matches-gtg`
 - Implementation: data-pipeline/gfs_turbulence.py
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala
-- Formal: none (a numerical index and lookup table; its statistical agreement with GTG is measured offline, not provable by a state model)
 - Verify: test turbulence-data/global-layer-matches-gtg:
 
 ### Requirement: Global layer uses wafs
@@ -182,7 +177,6 @@ Legacy id: `global-layer-uses-wafs`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/Wafs.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/GlobalLayerTest.scala
-- Formal: none (blending arithmetic and image decoding, with no transitions)
 - Verify: test turbulence-data/global-layer-uses-wafs:
 
 ### Requirement: Global blend at gtg edge
@@ -196,7 +190,6 @@ Legacy id: `global-blend-at-gtg-edge`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TileRendererTest.scala
-- Formal: none (spatial interpolation arithmetic)
 - Verify: test turbulence-data/global-blend-at-gtg-edge:
 
 ### Requirement: Global layer refresh
@@ -210,7 +203,6 @@ Legacy id: `global-layer-refresh`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/NomadsClient.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala
-- Formal: none (a polling interval, request URL and disk round trip; the partial-cycle retry it shares with the forecast is modelled in formal/models/cycleRefresh.qnt)
 - Verify: test turbulence-data/global-layer-refresh:
 
 ### Requirement: Global layer switch
@@ -228,5 +220,4 @@ Legacy id: `global-layer-switch`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdater.scala
 - Implementation: Dockerfile
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TurbulenceDataUpdaterTest.scala
-- Formal: none (a start-up configuration flag)
 - Verify: test turbulence-data/global-layer-switch:

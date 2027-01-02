@@ -63,7 +63,6 @@ Legacy id: `usable-from-gate-until-airborne`
 - Test-source: frontend/src/fly/__tests__/offline.spec.ts
 - Test-source: frontend/src/fly/__tests__/downloads.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/PackEndpointTest.scala
-- Formal: none (end-to-end behaviour across the pack, storage and analyzer; its download steps are modelled under updates-in-short-windows)
 - Verify: test offline-flight/usable-from-gate-until-airborne:
 
 ### Requirement: Updates in short windows
@@ -88,6 +87,7 @@ design))
 
 Legacy id: `updates-in-short-windows`
 
+- Invariant: yes
 - Implementation: frontend/src/fly/sync.ts
 - Implementation: frontend/src/fly/downloads.ts
 - Implementation: frontend/src/sw.ts
@@ -122,7 +122,6 @@ Legacy id: `position-keeps-updating-offline`
 
 - Implementation: frontend/src/fly/position.ts
 - Test-source: frontend/src/fly/__tests__/position.spec.ts
-- Formal: none (numeric estimate over time and distance, no concurrent state)
 - Verify: test offline-flight/position-keeps-updating-offline:
 
 ### Requirement: Opens with no connection
@@ -149,7 +148,6 @@ Legacy id: `opens-with-no-connection`
 - Implementation: frontend/src/sw.ts
 - Implementation: frontend/src/router/index.ts
 - Test-source: frontend/src/__tests__/opensOffline.spec.ts
-- Formal: none (one request answered per event and a pure redirect rule, no shared mutable state to explore)
 - Verify: test offline-flight/opens-with-no-connection:
 
 ### Requirement: Download covers reroutes and climbs
@@ -170,5 +168,4 @@ Legacy id: `download-covers-reroutes-and-climbs`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/FlightPack.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/FlightPackTest.scala
-- Formal: none (geometric coverage of a grid, checked directly on the real slabs)
 - Verify: test offline-flight/download-covers-reroutes-and-climbs:

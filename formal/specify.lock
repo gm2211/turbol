@@ -1,41 +1,8 @@
 {
   "version": 2,
   "requirements": {
-    "airports/Search airports": {
-      "waived": "a single read-only database query"
-    },
-    "categories/Aircraft class from adsb": {
-      "waived": "a pure classification of two strings"
-    },
-    "categories/Class specific thresholds": {
-      "waived": "a constant factor per class"
-    },
-    "categories/Consistent category colours": {
-      "waived": "a static colour table"
-    },
-    "categories/Daily pirep calibration samples": {
-      "waived": "a cron schedule and a de-duplicating file merge run by one job"
-    },
-    "categories/Medium thresholds calibrated": {
-      "waived": "constant thresholds, checked at their boundaries"
-    },
-    "categories/Pirep severity research model": {
-      "waived": "statistical model training and evaluation"
-    },
-    "categories/Wing loading response": {
-      "waived": "a physics formula and table lookup, with no state"
-    },
-    "deployment/Ci disabled": {
-      "waived": "static workflow configuration"
-    },
-    "deployment/Egress budget": {
-      "waived": "static response headers per URL"
-    },
     "deployment/Every view load time": {
       "waived": "a wall-clock performance goal"
-    },
-    "deployment/Keep awake on render": {
-      "waived": "a single timer loop"
     },
     "deployment/Map tiles off jvm": {
       "links": [
@@ -51,15 +18,6 @@
         }
       ]
     },
-    "deployment/Render free plan": {
-      "waived": "deployment configuration and a memory limit"
-    },
-    "deployment/Run locally": {
-      "waived": "a linear start script"
-    },
-    "deployment/Static files off jvm": {
-      "waived": "static proxy configuration"
-    },
     "edr-model-preview/Edr model preview caches never mix": {
       "links": [
         {
@@ -74,21 +32,6 @@
         }
       ]
     },
-    "edr-model-preview/Edr model preview fails fast": {
-      "waived": "one-time input validation at start-up"
-    },
-    "edr-model-preview/Edr model preview local run": {
-      "waived": "a launch script passing an environment variable through"
-    },
-    "edr-model-preview/Edr model preview off by default": {
-      "waived": "a start-up configuration flag"
-    },
-    "edr-model-preview/Edr model preview redraws everything": {
-      "waived": "a per-value table remap applied where frames are loaded; arithmetic and data flow, covered by tests"
-    },
-    "edr-model-preview/Edr model preview status": {
-      "waived": "a read-only status field"
-    },
     "follow-flight/Follow first update from cache": {
       "links": [
         {
@@ -102,18 +45,6 @@
           "definition": "file:f25d4eaf2aff6cb5"
         }
       ]
-    },
-    "follow-flight/Follow map ribbon": {
-      "waived": "drawing one update on the map; covered by page tests"
-    },
-    "follow-flight/Follow on live map": {
-      "waived": "UI wiring between controls and the URL; covered by page and router tests"
-    },
-    "follow-flight/Follow strip": {
-      "waived": "the strip displays one update; covered by component tests"
-    },
-    "follow-flight/Follow updates delivered promptly": {
-      "waived": "wall-clock waits, HTTP headers and a rate limit; covered by timed tests"
     },
     "follow-flight/Follow updates every ten seconds": {
       "links": [
@@ -138,27 +69,6 @@
           "definition": "file:e13d7504a74c58a3"
         }
       ]
-    },
-    "follow-flight/Next hour headline": {
-      "waived": "a case analysis over the next hour of points; covered by unit tests"
-    },
-    "follow-flight/No data outside coverage": {
-      "waived": "a case analysis on missing data; covered by unit tests"
-    },
-    "follow-flight/Route only if heading there": {
-      "waived": "a geometric predicate; covered by unit tests"
-    },
-    "live-map/Add flight by number": {
-      "waived": "request and response handling with no concurrency rules in the requirement; covered by tests"
-    },
-    "live-map/Add flight by route": {
-      "waived": "parsing and filtering of live results; covered by tests"
-    },
-    "live-map/Altitude rail": {
-      "waived": "two plain bound values; covered by tests"
-    },
-    "live-map/Coarse layer visible": {
-      "waived": "static presentation and nearest-neighbour drawing; covered by tests"
     },
     "live-map/Edr on hover": {
       "links": [
@@ -191,23 +101,11 @@
         }
       ]
     },
-    "live-map/Flights toggle": {
-      "waived": "a plain component state default; covered by tests"
-    },
     "live-map/Flights toggle fits panel": {
       "waived": "pure visual layout (CSS); needs a real browser"
     },
-    "live-map/Inspect cursor": {
-      "waived": "a static cursor choice; covered by tests"
-    },
-    "live-map/Live aircraft with turbulence": {
-      "waived": "a pure per-aircraft lookup; covered by unit tests"
-    },
     "live-map/Load time goal": {
       "waived": "wall-clock load-time goals on real hardware and network; not expressible as a model or unit test"
-    },
-    "live-map/Neutral planes with turbulence ring": {
-      "waived": "pure drawing from a category; covered by tests"
     },
     "live-map/Pause when hidden or idle": {
       "links": [
@@ -232,18 +130,6 @@
           "definition": "file:c8a2bbd73ecfb810"
         }
       ]
-    },
-    "live-map/Qe rotate": {
-      "waived": "a per-frame loop over the held keys; covered by tests with a driven clock"
-    },
-    "live-map/Random flights sample": {
-      "waived": "random sampling on a timer; covered by tests with fake time"
-    },
-    "live-map/Root opens map": {
-      "waived": "redirect is a single static route entry"
-    },
-    "live-map/Shift drag into 3d": {
-      "waived": "a single pointer gesture; covered by tests"
     },
     "live-map/Smooth forecast scrub": {
       "links": [
@@ -275,21 +161,6 @@
     "live-map/Toggle 2d 3d": {
       "waived": "a two-state mode switch; left unverified because the code also preloads the 3D chunk when idle"
     },
-    "live-map/Turbulence overlay by level": {
-      "waived": "layer URL and tile rendering are stateless; layer swapping is modelled under smooth-forecast-scrub"
-    },
-    "live-map/Wasd pan": {
-      "waived": "a per-frame loop over the held keys; covered by tests with a driven clock"
-    },
-    "live-map/Wide views fill in": {
-      "waived": "timing arithmetic and pure cropping; covered by unit tests"
-    },
-    "mobile/Auto detect": {
-      "waived": "one media query; covered by tests that evaluate it"
-    },
-    "mobile/Bottom tab bar": {
-      "waived": "conditional rendering; covered by tests"
-    },
     "mobile/Map sheets": {
       "waived": "visual layout (CSS sheet, tap targets, pinch); needs a real device or browser"
     },
@@ -298,15 +169,6 @@
     },
     "mobile/Touch 3d": {
       "waived": "two-finger gestures are handled by the browser and deck.gl; left unverified"
-    },
-    "offline-flight/Download covers reroutes and climbs": {
-      "waived": "geometric coverage of a grid, checked directly on the real slabs"
-    },
-    "offline-flight/Opens with no connection": {
-      "waived": "one request answered per event and a pure redirect rule, no shared mutable state to explore"
-    },
-    "offline-flight/Position keeps updating offline": {
-      "waived": "numeric estimate over time and distance, no concurrent state"
     },
     "offline-flight/Updates in short windows": {
       "links": [
@@ -327,63 +189,6 @@
         }
       ]
     },
-    "offline-flight/Usable from gate until airborne": {
-      "waived": "end-to-end behaviour across the pack, storage and analyzer; its download steps are modelled under updates-in-short-windows"
-    },
-    "route-analysis/Aircraft class from flight": {
-      "waived": "a lookup table and a distance threshold; covered by endpoint and page tests"
-    },
-    "route-analysis/Analysis load order": {
-      "waived": "timing bounds and caching; covered by endpoint and page tests that hold a lookup open"
-    },
-    "route-analysis/Analyze airport pair": {
-      "waived": "great-circle and profile arithmetic with no interleaving; covered by unit and endpoint tests"
-    },
-    "route-analysis/Boarding pass search": {
-      "waived": "page layout and form contents, with no state machine to check"
-    },
-    "route-analysis/Coverage notes": {
-      "waived": "notes chosen from the data present; covered by unit and page tests"
-    },
-    "route-analysis/Flown track path": {
-      "waived": "a priority choice and averaging arithmetic over flown tracks; covered by endpoint and page tests"
-    },
-    "route-analysis/Lookup flight by number": {
-      "waived": "a fixed order of fallbacks over external data with no concurrency; covered by endpoint and page tests"
-    },
-    "route-analysis/Near ground excluded": {
-      "waived": "a filter on altitude before aggregating; covered by unit tests"
-    },
-    "route-analysis/Plain language verdict": {
-      "waived": "a case analysis on the worst category and forecast reach; covered by unit tests"
-    },
-    "route-analysis/Route 3d exploration": {
-      "waived": "a one-way handover through local storage and camera fitting; covered by page tests"
-    },
-    "route-analysis/Route 3d line matches blocks": {
-      "waived": "pure geometry lookups; covered by unit tests"
-    },
-    "route-analysis/Route flights for day": {
-      "waived": "a list built from one timetable read, with no ordering between actors; covered by unit and page tests"
-    },
-    "route-analysis/Route map legend": {
-      "waived": "static map content derived from the analysis"
-    },
-    "route-analysis/Timeline and breakdown": {
-      "waived": "aggregation over the sampled points; covered by unit and page tests"
-    },
-    "route-analysis/Timeline readout": {
-      "waived": "a pointer position mapped to a point; covered by component tests"
-    },
-    "route-analysis/Track search low priority": {
-      "waived": "an operating-system scheduling priority, outside what a model can show"
-    },
-    "route-analysis/Verdict pass tabs": {
-      "waived": "tab contents and layout, with no state machine beyond the selected tab"
-    },
-    "tooling/Checks run before push": {
-      "waived": "a linear script pipeline; covered by tests that run the real scripts"
-    },
     "turbulence-data/Cached data survives restart": {
       "links": [
         {
@@ -397,9 +202,6 @@
           "definition": "file:cddfbc9492b56159"
         }
       ]
-    },
-    "turbulence-data/Forecast fetches only needed levels": {
-      "waived": "which messages and levels are requested is a fixed computation on the index file, with no state or interleaving to model"
     },
     "turbulence-data/Forecast usable while loading": {
       "links": [
@@ -425,27 +227,6 @@
         }
       ]
     },
-    "turbulence-data/Global blend at gtg edge": {
-      "waived": "spatial interpolation arithmetic"
-    },
-    "turbulence-data/Global layer matches gtg": {
-      "waived": "a numerical index and lookup table; its statistical agreement with GTG is measured offline, not provable by a state model"
-    },
-    "turbulence-data/Global layer outside gtg": {
-      "waived": "grid geometry and interpolation arithmetic"
-    },
-    "turbulence-data/Global layer refresh": {
-      "waived": "a polling interval, request URL and disk round trip; the partial-cycle retry it shares with the forecast is modelled in formal/models/cycleRefresh.qnt"
-    },
-    "turbulence-data/Global layer switch": {
-      "waived": "a start-up configuration flag"
-    },
-    "turbulence-data/Global layer uses wafs": {
-      "waived": "blending arithmetic and image decoding, with no transitions"
-    },
-    "turbulence-data/Nowcast blended into first hour": {
-      "waived": "an interpolation arithmetic rule, checked at sample times by tests"
-    },
     "turbulence-data/Nowcast picked up quickly": {
       "links": [
         {
@@ -460,44 +241,11 @@
         }
       ]
     },
-    "turbulence-data/Outside coverage is no data": {
-      "waived": "a pure lookup rule over the loaded grids"
-    },
-    "turbulence-data/Status lists loaded frames": {
-      "waived": "a read-only rendering of the loaded frames, with no transitions"
-    },
-    "view-3d/All levels": {
-      "waived": "pure filter over levels"
-    },
-    "view-3d/Flight corridor": {
-      "waived": "pure sampling and classification"
-    },
     "view-3d/Flight projections": {
       "waived": "canvas drawing and pointer layout"
     },
-    "view-3d/Flight what if": {
-      "waived": "pure path and minute calculations"
-    },
-    "view-3d/Level under pointer": {
-      "waived": "pure lookup and formatting"
-    },
-    "view-3d/Loads on demand": {
-      "waived": "property of the static import graph"
-    },
-    "view-3d/Loads without freezing": {
-      "waived": "one worker posting an ordered stream to one reader, no interleaving to explore"
-    },
-    "view-3d/No separate page": {
-      "waived": "static route table"
-    },
     "view-3d/Operable in 3s": {
       "waived": "a wall-clock performance goal"
-    },
-    "view-3d/True heights": {
-      "waived": "arithmetic on one projection factor"
-    },
-    "view-3d/Volume voxels": {
-      "waived": "pure data transformation"
     }
   },
   "review": {
@@ -710,7 +458,8 @@
       "bounds": [],
       "models": [
         "formal/models/latestTiles.qnt 9f4e903dbae86493122db3ea6ff218da41e42d919eb2573a259c4200de6d7796"
-      ]
+      ],
+      "invariant": true
     },
     "deployment/Render free plan": {
       "intent": "f32eda459362d5b0",
@@ -778,7 +527,8 @@
       "bounds": [],
       "models": [
         "formal/models/edrCacheKeys.qnt 51703534b8043c9d0d9982925497b1fd6279e7e0efbe4450902b95e8308c4838"
-      ]
+      ],
+      "invariant": true
     },
     "edr-model-preview/Edr model preview fails fast": {
       "intent": "34e18f2eff224fa2",
@@ -1107,7 +857,8 @@
       "bounds": [],
       "models": [
         "formal/models/edrHover.qnt 36776247a9dd60228cd9acb05badbff06164aee9840bc14df9ed80977430afac"
-      ]
+      ],
+      "invariant": true
     },
     "live-map/Fast first paint": {
       "intent": "deb6e3bbc0c0b367",
@@ -1240,7 +991,8 @@
       "bounds": [],
       "models": [
         "formal/models/livePolling.qnt c8a2bbd73ecfb810926e3815f25422bd5c492ca0ba3ae896a9b3ce177bba50ec"
-      ]
+      ],
+      "invariant": true
     },
     "live-map/Qe rotate": {
       "intent": "f54cf03710d306ca",
@@ -1321,7 +1073,8 @@
       "bounds": [],
       "models": [
         "formal/models/tileSwap.qnt b49e3d80e7ca18583b7ba4e7733ce5049d8a78e409d2e3d29dc3fbb85e8a1ce2"
-      ]
+      ],
+      "invariant": true
     },
     "live-map/Smooth map motion": {
       "intent": "6308ec3a4da158ac",
@@ -1526,7 +1279,8 @@
       "bounds": [],
       "models": [
         "formal/models/offlineSlabs.qnt eedaf0f409269bbbbd0bb0fdf41d48abe7f7a031051d484f49eaed1768faace9"
-      ]
+      ],
+      "invariant": true
     },
     "offline-flight/Usable from gate until airborne": {
       "intent": "41e6f8a2bd55073c",
@@ -2038,7 +1792,8 @@
       "bounds": [],
       "models": [
         "formal/models/nowcastPickup.qnt cddfbc9492b561592fe35050e279c1a1f26095d9bd7feab8dce70014a664fb12"
-      ]
+      ],
+      "invariant": true
     },
     "turbulence-data/Outside coverage is no data": {
       "intent": "d1c19e42091e22de",

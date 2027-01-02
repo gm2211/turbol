@@ -21,7 +21,6 @@ Legacy id: `analyze-airport-pair`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/FlightsEndpoint.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala
-- Formal: none (great-circle and profile arithmetic with no interleaving; covered by unit and endpoint tests)
 - Verify: test route-analysis/analyze-airport-pair:
 
 ### Requirement: Lookup flight by number
@@ -48,7 +47,6 @@ Legacy id: `lookup-flight-by-number`
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (a fixed order of fallbacks over external data with no concurrency; covered by endpoint and page tests)
 - Verify: test route-analysis/lookup-flight-by-number:
 
 ### Requirement: Boarding pass search
@@ -69,7 +67,6 @@ Legacy id: `boarding-pass-search`
 
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (page layout and form contents, with no state machine to check)
 - Verify: test route-analysis/boarding-pass-search:
 
 ### Requirement: Route flights for day
@@ -111,7 +108,6 @@ Legacy id: `route-flights-for-day`
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/RouteScheduleServiceTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (a list built from one timetable read, with no ordering between actors; covered by unit and page tests)
 - Verify: test route-analysis/route-flights-for-day:
 
 ### Requirement: Flown track path
@@ -146,7 +142,6 @@ Legacy id: `flown-track-path`
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (a priority choice and averaging arithmetic over flown tracks; covered by endpoint and page tests)
 - Verify: test route-analysis/flown-track-path:
 
 ### Requirement: Route 3d exploration
@@ -177,7 +172,6 @@ Legacy id: `route-3d-exploration`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
 - Test-source: frontend/src/views/__tests__/followMap.spec.ts
-- Formal: none (a one-way handover through local storage and camera fitting; covered by page tests)
 - Verify: test route-analysis/route-3d-exploration:
 
 ### Requirement: Route 3d line matches blocks
@@ -195,7 +189,6 @@ Legacy id: `route-3d-line-matches-blocks`
 - Implementation: frontend/src/components/turbulence/corridor.ts
 - Implementation: frontend/src/components/turbulence/Map3D.vue
 - Test-source: frontend/src/components/turbulence/__tests__/routeLineColor.spec.ts
-- Formal: none (pure geometry lookups; covered by unit tests)
 - Verify: test route-analysis/route-3d-line-matches-blocks:
 
 ### Requirement: Route map legend
@@ -209,7 +202,6 @@ Legacy id: `route-map-legend`
 
 - Implementation: frontend/src/components/analysis/RouteMap.vue
 - Test-source: frontend/src/components/analysis/__tests__/routeMap.spec.ts
-- Formal: none (static map content derived from the analysis)
 - Verify: test route-analysis/route-map-legend:
 
 ### Requirement: Aircraft class from flight
@@ -234,7 +226,6 @@ Legacy id: `aircraft-class-from-flight`
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (a lookup table and a distance threshold; covered by endpoint and page tests)
 - Verify: test route-analysis/aircraft-class-from-flight:
 
 ### Requirement: Plain language verdict
@@ -254,7 +245,6 @@ Legacy id: `plain-language-verdict`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (a case analysis on the worst category and forecast reach; covered by unit tests)
 - Verify: test route-analysis/plain-language-verdict:
 
 ### Requirement: Near ground excluded
@@ -266,7 +256,6 @@ Legacy id: `near-ground-excluded`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/RouteAnalyzer.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala
-- Formal: none (a filter on altitude before aggregating; covered by unit tests)
 - Verify: test route-analysis/near-ground-excluded:
 
 ### Requirement: Timeline and breakdown
@@ -280,7 +269,6 @@ Legacy id: `timeline-and-breakdown`
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (aggregation over the sampled points; covered by unit and page tests)
 - Verify: test route-analysis/timeline-and-breakdown:
 
 ### Requirement: Verdict pass tabs
@@ -308,7 +296,6 @@ Legacy id: `verdict-pass-tabs`
 
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (tab contents and layout, with no state machine beyond the selected tab)
 - Verify: test route-analysis/verdict-pass-tabs:
 
 ### Requirement: Timeline readout
@@ -332,7 +319,6 @@ Legacy id: `timeline-readout`
 - Implementation: frontend/src/components/analysis/RouteMap.vue
 - Test-source: frontend/src/components/analysis/__tests__/timeline.spec.ts
 - Test-source: frontend/src/components/analysis/__tests__/routeMap.spec.ts
-- Formal: none (a pointer position mapped to a point; covered by component tests)
 - Verify: test route-analysis/timeline-readout:
 
 ### Requirement: Coverage notes
@@ -352,7 +338,6 @@ Legacy id: `coverage-notes`
 - Implementation: frontend/src/views/AnalyzeView.vue
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/RouteAnalyzerTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (notes chosen from the data present; covered by unit and page tests)
 - Verify: test route-analysis/coverage-notes:
 
 ### Requirement: Analysis load order
@@ -373,7 +358,6 @@ Legacy id: `analysis-load-order`
 - Implementation: frontend/index.html
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/FlightsEndpointTest.scala
 - Test-source: frontend/src/views/__tests__/analyzeView.spec.ts
-- Formal: none (timing bounds and caching; covered by endpoint and page tests that hold a lookup open)
 - Verify: test route-analysis/analysis-load-order:
 
 ### Requirement: Track search low priority
@@ -386,5 +370,4 @@ Legacy id: `track-search-low-priority`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/live/RouteSchedule.scala
 - Implementation: backend/src/main/scala/com/gm2211/turbol/util/MoreExecutors.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/RouteScheduleServiceTest.scala
-- Formal: none (an operating-system scheduling priority, outside what a model can show)
 - Verify: test route-analysis/track-search-low-priority:

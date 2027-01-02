@@ -14,7 +14,6 @@ Legacy id: `root-opens-map`
 
 - Implementation: frontend/src/router/index.ts
 - Test-source: frontend/src/router/__tests__/root.spec.ts
-- Formal: none (redirect is a single static route entry)
 - Verify: test live-map/root-opens-map:
 
 ### Requirement: Turbulence overlay by level
@@ -29,7 +28,6 @@ Legacy id: `turbulence-overlay-by-level`
 - Implementation: backend/src/main/scala/com/gm2211/turbol/turbulence/TileRenderer.scala
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/TurbulenceEndpointTest.scala
-- Formal: none (layer URL and tile rendering are stateless; layer swapping is modelled under smooth-forecast-scrub)
 - Verify: test live-map/turbulence-overlay-by-level:
 
 ### Requirement: Fast first paint
@@ -91,7 +89,6 @@ Legacy id: `flights-toggle`
 
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a plain component state default; covered by tests)
 - Verify: test live-map/flights-toggle:
 
 ### Requirement: Flights toggle fits panel
@@ -120,7 +117,6 @@ Legacy id: `wasd-pan`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/util/__tests__/keyPan.spec.ts
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a per-frame loop over the held keys; covered by tests with a driven clock)
 - Verify: test live-map/wasd-pan:
 
 ### Requirement: Qe rotate
@@ -137,7 +133,6 @@ Legacy id: `qe-rotate`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/util/__tests__/keyPan.spec.ts
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a per-frame loop over the held keys; covered by tests with a driven clock)
 - Verify: test live-map/qe-rotate:
 
 ### Requirement: Smooth map motion
@@ -176,7 +171,6 @@ Legacy id: `random-flights-sample`
 
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (random sampling on a timer; covered by tests with fake time)
 - Verify: test live-map/random-flights-sample:
 
 ### Requirement: Flights stream in
@@ -208,7 +202,6 @@ Legacy id: `add-flight-by-number`
 
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (request and response handling with no concurrency rules in the requirement; covered by tests)
 - Verify: test live-map/add-flight-by-number:
 
 ### Requirement: Add flight by route
@@ -233,7 +226,6 @@ Legacy id: `add-flight-by-route`
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
 - Test-source: frontend/src/api/__tests__/liveTraffic.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala
-- Formal: none (parsing and filtering of live results; covered by tests)
 - Verify: test live-map/add-flight-by-route:
 
 ### Requirement: Smooth forecast scrub
@@ -257,6 +249,7 @@ current) and maybe we only do this when we detect a good and fast internet conne
 
 Legacy id: `smooth-forecast-scrub`
 
+- Invariant: yes
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/util/network.ts
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
@@ -275,7 +268,6 @@ Legacy id: `live-aircraft-with-turbulence`
 
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/LiveEndpoint.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/LiveEndpointTest.scala
-- Formal: none (a pure per-aircraft lookup; covered by unit tests)
 - Verify: test live-map/live-aircraft-with-turbulence:
 
 ### Requirement: Neutral planes with turbulence ring
@@ -292,7 +284,6 @@ Legacy id: `neutral-planes-with-turbulence-ring`
 - Implementation: frontend/src/components/turbulence/TurbulenceLegend.vue
 - Test-source: frontend/src/components/turbulence/__tests__/planeIcon.spec.ts
 - Test-source: frontend/src/views/__tests__/templates.spec.ts
-- Formal: none (pure drawing from a category; covered by tests)
 - Verify: test live-map/neutral-planes-with-turbulence-ring:
 
 ### Requirement: Wide views fill in
@@ -318,7 +309,6 @@ Legacy id: `wide-views-fill-in`
 - Test-source: frontend/src/api/__tests__/liveTraffic.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/endpoints/LiveEndpointTest.scala
 - Test-source: backend/src/test/scala/com/gm2211/turbol/live/LiveTrafficTest.scala
-- Formal: none (timing arithmetic and pure cropping; covered by unit tests)
 - Verify: test live-map/wide-views-fill-in:
 
 ### Requirement: Pause when hidden or idle
@@ -333,6 +323,7 @@ egress of ~6 GB in 2.5 days))
 
 Legacy id: `pause-when-hidden-or-idle`
 
+- Invariant: yes
 - Implementation: frontend/src/util/usePageActive.ts
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/components/turbulence/FollowStrip.vue
@@ -364,7 +355,6 @@ Legacy id: `coarse-layer-visible`
 - Test-source: frontend/src/views/__tests__/templates.spec.ts
 - Test-source: frontend/src/views/__tests__/EdrHover.spec.ts
 - Test-source: backend/src/test/scala/com/gm2211/turbol/turbulence/TileRendererTest.scala
-- Formal: none (static presentation and nearest-neighbour drawing; covered by tests)
 - Verify: test live-map/coarse-layer-visible:
 
 ### Requirement: Edr on hover
@@ -375,6 +365,7 @@ value is loading it shows "EDR … · … · <level>", never a reading from anot
 
 Legacy id: `edr-on-hover`
 
+- Invariant: yes
 - Implementation: frontend/src/components/turbulence/EdrHover.vue
 - Implementation: backend/src/main/scala/com/gm2211/turbol/endpoints/TurbulenceEndpoint.scala
 - Test-source: frontend/src/views/__tests__/EdrHover.spec.ts
@@ -394,7 +385,6 @@ Legacy id: `inspect-cursor`
 - Implementation: frontend/src/components/turbulence/mapCursor.ts
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/components/turbulence/__tests__/mapCursor.spec.ts
-- Formal: none (a static cursor choice; covered by tests)
 - Verify: test live-map/inspect-cursor:
 
 ### Requirement: Shift drag into 3d
@@ -408,7 +398,6 @@ Legacy id: `shift-drag-into-3d`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Implementation: frontend/src/components/turbulence/Map3D.vue
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (a single pointer gesture; covered by tests)
 - Verify: test live-map/shift-drag-into-3d:
 
 ### Requirement: Toggle 2d 3d
@@ -432,5 +421,4 @@ Legacy id: `altitude-rail`
 - Implementation: frontend/src/views/LiveMapView.vue
 - Test-source: frontend/src/views/__tests__/templates.spec.ts
 - Test-source: frontend/src/views/__tests__/LiveMapView.spec.ts
-- Formal: none (two plain bound values; covered by tests)
 - Verify: test live-map/altitude-rail:
